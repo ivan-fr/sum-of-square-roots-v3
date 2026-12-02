@@ -1,0 +1,609 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\diff}{\operatorname{diff}}
+
+\title{Breaking the Linear-Ansatz Barrier for the Sum-of-Square-Roots Problem:\\
+$r(n, k) = O(n^{-2k + 1/2})$ via Quadratic Radicals, Zero-Mazur $p$-Adic Elliptic Curves,\\
+Lean~4 Formalization ($k = 2, 3, 4, 5$), Explicit $k = 6$, and Certified Rust Verification}
+
+\author{Ivan Besevic\\
+ESIEE-IT, France\\
+\texttt{ivan.besevic@edu.esiee-it.fr}\\
+ORCID: \texttt{0009-0004-4124-1465}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For integers $n \ge 1$ and $k \ge 2$, let
+\[
+r(n, k) := \min \left\{ \left| \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \right| > 0 \;:\; a_i, b_j \in \{1, \dots, n\} \right\}
+\]
+denote the minimal non-zero separation between two sums of $k$ square roots of integers bounded by $n$. Bounding $r(n, k)$ is the central bottleneck of the \emph{Sum-of-Square-Roots Problem} (Open Problems Project, Problem~33), which asks whether deciding $\sum_{i=1}^k \sqrt{a_i} \le \sum_{j=1}^k \sqrt{b_j}$ lies in $\mathrm{P}$ or even in $\mathrm{NP}$. For two decades, the sharpest general-$k$ constructive upper bound has been $r(n, k) = O(n^{-2k + 3/2})$, established by Qian and Wang (\emph{Inform.\ Process.\ Lett.}, 2006) using linear radicands $A_i^2 N + u_i$ (while for $k = 2$, Qian and Wang noted separately that $r(n, 2) = \Theta(n^{-7/2})$).
+
+We explain why linear radicands hit an insurmountable Vandermonde wall at $O(n^{-2k + 3/2})$, and bypass it via an even-symmetric quadratic radical ansatz combining $2k - 2$ pure terms $A_i^2 m^2 + q_i$ with a single conjugate pair $B^2 m^2 \pm r m + s$. In this Version~3 release, we substantially strengthen both our machine-checked foundations and our explicit constructions, organized into two completely transparent verification tiers:
+\begin{enumerate}
+\item \textbf{Tier~1 --- Machine-checked Lean~4.36.0 theorems ($k = 2, 3, 4, 5$), explicit exact rational $k = 6$, and independent pure-Rust certification:}
+\begin{itemize}
+\item \emph{Sharp $k = 2$ lower and upper bounds (\texttt{K2Bounds.lean}):} $r(n, 2) \ge \frac{1}{4} n^{-7/2}$ for every $n \ge 1$ ($4096\times$ sharper than Burnikel--Fleischer--Mehlhorn--Schirra), asymptotic floor $(\frac{8}{27} - O(n^{-4})) n^{-7/2}$, and a constant-norm ($M \equiv 82944$) family with $\Delta_2(m) = -\frac{3}{2} m^{-7} + O(m^{-9})$.
+\item \emph{Explicit $k = 3$ and $k = 4$ global bounds (\texttt{K3UpperBound.lean}, \texttt{K4UpperBound.lean}):} $r(n, 3) \le 10^{70} / (n^5 \sqrt{n})$ ($n \ge 3.13811 \times 10^{16}$) and $r(n, 4) \le 10^{1780} / (n^7 \sqrt{n})$ ($n \ge 10^{232}$, nodes $\le 32$ bits at $u = 5$). We also introduce a \emph{Conic Jump ($k \to k + 2$)} producing an even smaller $24$-bit $k = 4$ rational family at $u = -4/11$.
+\item \emph{Machine-checked $k = 5$ global bound (\texttt{K5UpperBound.lean}, new in v3):} using the Conic Jump at $u = 100/19$, we construct an $8$-node rational family of $\le 1113$ bits (signature $(+5, -3)$) and prove $r(n, 5) = O(n^{-19/2})$ purely in Lean~4.36.0 via Prony--Lagrange equivalence and degree-$10$ polynomial squaring (zero calculus, zero compiler-trusted evaluation).
+\item \emph{Explicit exact rational $k = 6$ family ($O(n^{-23/2})$, new in v3):} a $10$-node rational family at $u = 100/19$ ($\le 60{,}502$ bits, signature $(+6, -4)$, moments $0 \dots 11$ identically zero, moment $12$ non-zero), proving $r(n, 6) = O(n^{-23/2})$ directly in exact rational arithmetic.
+\item \emph{Zero-Mazur $p$-adic elliptic-curve engine (\texttt{EllipticCurve.lean}, new in v3):} we formalize the elementary $p$-adic formal-group torsion-free theorem for odd primes $p \ge 3$ on arbitrary integral short Weierstrass curves in pure Lean~4, and use the exact doubling $2 P_0 = (-2187000/137^2, 1609935040/137^3) \in E_1(\QQ_{137})$ ($p = 137$) to prove infinite order on the base curve $E_1^{(3)}$ \emph{without Mazur's Torsion Theorem}, alongside Lean~4 proofs of $\psi_3'(0) = 196608\, a \, \delta_Q^{10}\, n_1\, c_0^5$ and Kronecker density on $\RR/\ZZ$.
+\item \emph{Lean~4 7-moment $k = 3$ surface (\texttt{SevenMomentSurface.lean}) and independent pure-Rust certifier (\texttt{rust-certifier/}):} all proved algebraic and $p$-adic theorems for the $7$-moment $k = 3$ surface ($42 \mid D$, Hankel window $v \in (\frac{97}{420}, \frac{1}{4})$, magic-line cubic slice) are now kernel-verified in Lean~4. Using the published crates \texttt{pandroots 0.31.0}, \texttt{pandrealpcs 0.31.0}, and \texttt{pandsysroots 0.34.0}, we independently certify complex root counts, cryptographic root commitments, genus-$2$ squarefreeness, real branch points of $E_1^{(3)}$, and a brand-new \emph{$2$-conjugate-pair + $2$-pure-term} $7$-moment $k = 3$ real $(+3, -3)$ curve at $A_2 = 1/4$ (Krawczyk radius $1.874 \times 10^{-9}$, $F(x) = \Theta(x^{14})$ over $\RR$).
+\end{itemize}
+All $37$ audited Lean~4 declarations across $5{,}200$ library lines depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}.
+\item \textbf{Tier~2 --- All-$k$ constructive upper bound (proved on paper):} for every integer $k \ge 2$,
+\[
+r(n, k) = O\!\left(n^{-2k + 1/2}\right),
+\]
+improving Qian and Wang's general-$k$ bound by a full factor of $n$, strictly improving the best previously known asymptotic exponent for every $k \ge 3$, and matching the birthday-paradox heuristic exponent $-2k + \frac{1}{2}$. The analytic convergence of real elliptic logarithms, Mazur's theorem for general $k \ge 4$ elliptic fibrations, and the inductive dipole-opening perturbation are proved on paper and are not formalized in Lean.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Given positive integers $a_1, \dots, a_k, b_1, \dots, b_k \in \{1, \dots, n\}$, the \emph{Sum-of-Square-Roots Problem} asks to decide the sign of
+\[
+\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}.
+\]
+Introduced in computational geometry by Garey, Graham, and Johnson~\cite{GareyGrahamJohnson1976} in connection with Euclidean shortest paths and minimum spanning trees, and listed as Problem~33 in the Open Problems Project~\cite{TOPP33}, this decision problem remains famously open as of 2026: it is not even known to lie in $\mathrm{NP}$, the best known complexity upper bound being the counting-hierarchy class $\mathrm{P}^{\mathrm{PP}^{\mathrm{PP}^{\mathrm{PP}}}}$ (Allender, B\"urgisser, Kjeldgaard-Pedersen, and Miltersen~\cite{ABKM2009}).
+
+Because the sum of square roots can be evaluated to $b$ bits of precision in time polynomial in $k$, $\log n$, and $b$, deciding its sign reduces to bounding the minimal non-zero separation
+\begin{equation}
+\label{eq:def-rnk}
+r(n, k) := \min \left\{ \left| \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \right| > 0 \;:\; 1 \le a_i, b_j \le n \right\}.
+\end{equation}
+A polynomial-bit lower bound $-\log_2 r(n, k) = \mathrm{poly}(k, \log n)$ would immediately place the Sum-of-Square-Roots Problem in $\mathrm{P}$. However, the gap between proved lower bounds and constructive upper bounds remains vast:
+\begin{itemize}
+\item \textbf{Effective lower bounds:} Using degree bounds and root separation in the multiquadratic extension $\QQ(\sqrt{a_1}, \dots, \sqrt{b_k})$, Burnikel, Fleischer, Mehlhorn, and Schirra~\cite{BFMS2000} established the doubly exponential lower bound
+\[
+r(n, k) \ge (2k)^{-(2^{2k} - 1)} n^{-(2^{2k - 1} - 1/2)},
+\]
+later refined in the exponent via algebraic-degree reductions by Cheng, Meng, Sun, and Chen~\cite{Cheng2010} and Cheng and Li~\cite{ChengLi2011}. Recently, Eisenbrand, Haeberle, and Singer~\cite{EHS2024} applied Schmidt's Subspace Theorem to obtain a polynomial-degree bound $|\sum_{i=1}^m x_i \sqrt{a_i}| \ge \gamma(a_1, \dots, a_m) (m \max_i |x_i|)^{-2m}$, but only for \emph{fixed} radicands $a_i$ and with a non-effective constant $\gamma$.
+\item \textbf{Heuristic and conjectured separation:} A pigeonhole / birthday-paradox count over the $\binom{n + k - 1}{k} = \Theta(n^k)$ sums of $k$ square roots inside $[0, k\sqrt{n}]$ predicts typical minimal gaps of order
+\[
+r(n, k) \approx \frac{k \sqrt{n}}{\binom{n + k - 1}{k}^2} = \Theta\!\left(n^{-2k + 1/2}\right),
+\]
+and the prevailing conjecture (see~\cite{TOPP33,QianWang2006,ChengLi2011}) asserts that $r(n, k) = \Omega(n^{-2k})$, or at least $r(n, k) \ge n^{-O(k)}$.
+\item \textbf{Constructive upper bounds:} Using an explicit family of linear radicands $a_i(N) = A_i^2 N + u_i$ with rational weights canceling the first $2k - 1$ Taylor moments, Qian and Wang~\cite{QianWang2006,QianWangISORA2006} proved the general-$k$ bound
+\[
+r(n, k) = O\!\left(n^{-2k + 3/2}\right) \qquad (\forall k \ge 2),
+\]
+yielding $r(n, 2) = O(n^{-5/2})$ from their general construction, $r(n, 3) = O(n^{-9/2})$, $r(n, 4) = O(n^{-13/2})$, $r(n, 5) = O(n^{-17/2})$, and $r(n, 6) = O(n^{-21/2})$. For the special case $k = 2$, Qian and Wang~\cite{QianWang2006,QianWangISORA2006} noted separately that $r(n, 2) = \Theta(n^{-7/2})$; for every $k \ge 3$, however, the exponent $-2k + \frac{3}{2}$ has remained the sharpest known constructive upper bound.
+\end{itemize}
+
+\subsection{Why Linear Radicands Hit a Wall at $O(n^{-2k + 3/2})$}
+
+Before presenting our construction, we observe why the exponent $-2k + \frac{3}{2}$ of Qian and Wang~\cite{QianWang2006} is an absolute barrier for linear radicands.
+
+\begin{proposition}[Vandermonde Wall for Linear Radicands --- Lean~4 Verified]
+\label{prop:linear-wall}
+Let $A_1, \dots, A_k, B_1, \dots, B_k > 0$ and $u_1, \dots, u_k, v_1, \dots, v_k \in \RR$. Define
+\[
+\Delta_{\mathrm{lin}}(N) := \sum_{i=1}^k \sqrt{A_i^2 N + u_i} - \sum_{j=1}^k \sqrt{B_j^2 N + v_j}.
+\]
+If $\Delta_{\mathrm{lin}}(N) = o\!\left(N^{-2k + 3/2}\right)$ as $N \to \infty$, then $\Delta_{\mathrm{lin}}(N) \equiv 0$ identically.
+\end{proposition}
+
+\begin{proof}
+Set $t_i := u_i / A_i^2$ ($1 \le i \le k$), $t_{k+j} := v_j / B_j^2$ ($1 \le j \le k$), $w_i := A_i$, and $w_{k+j} := -B_j$. Expanding in $x = 1/N$ yields
+\[
+\Delta_{\mathrm{lin}}(N) = \sqrt{N} \sum_{m=0}^{\infty} \binom{1/2}{m} \left(\sum_{r=1}^{2k} w_r t_r^m\right) N^{-m}.
+\]
+The condition $\Delta_{\mathrm{lin}}(N) = o(N^{-2k + 3/2})$ forces the $2k$ moments $m = 0, 1, \dots, 2k - 1$ to vanish identically. Grouping identical nodes $t_r$ into $s \le 2k$ distinct values $\tau_1, \dots, \tau_s$ with combined weights $W_1, \dots, W_s$, the first $s$ equations form an invertible $s \times s$ Vandermonde system $\sum_{\ell=1}^s W_\ell \tau_\ell^m = 0$ ($0 \le m < s$), forcing $W_1 = \dots = W_s = 0$ (formalized in Lean~4 as \texttt{vandermonde\_wall\_moments}). Hence $\Delta_{\mathrm{lin}}(N) \equiv 0$.
+\end{proof}
+
+\subsection{Main Results and Two-Tier Verification Architecture}
+
+We break the linear-ansatz wall by switching to \emph{even-symmetric quadratic radicands} in an integer parameter $m$ (so $n = \Theta(m^2)$): $2k - 2$ pure terms $A_i^2 m^2 + q_i$ balanced against a \emph{single} conjugate pair $B^2 m^2 \pm r m + s$. All odd powers of $m^{-1}$ vanish by symmetry, and the even moments of the conjugate pair have \emph{infinite Hankel rank}, avoiding the Vandermonde collapse of Proposition~\ref{prop:linear-wall}.
+
+\subsubsection*{Tier~1: Machine-Checked Lean~4 Theorems ($k = 2, 3, 4, 5$), Explicit $k = 6$, and Rust Certificates}
+
+\begin{theorem}[Sharp Effective Lower and Upper Bounds for $k = 2$ --- Lean~4 Verified]
+\label{thm:k2-bounds}
+\begin{enumerate}
+\item[(a)] For every integer $n \ge 1$ and all $a_1, a_2, b_1, b_2 \in \{1, \dots, n\}$ with $\sqrt{a_1} + \sqrt{a_2} \neq \sqrt{b_1} + \sqrt{b_2}$,
+\[
+\left|\sqrt{a_1} + \sqrt{a_2} - \sqrt{b_1} - \sqrt{b_2}\right| \ge \frac{1}{4\, n^3 \sqrt{n}},
+\]
+improving the Burnikel--Fleischer--Mehlhorn--Schirra bound $4^{-7} n^{-7/2}$ by a factor of $4096$. Moreover, as $n \to \infty$,
+\[
+r(n, 2) \ge \left(\frac{8}{27} - O\!\left(n^{-4}\right)\right) n^{-7/2},
+\]
+where $\frac{8}{27} \approx 0.296296$ is the exact maximum of the continuous normalized conjugate product.
+\item[(b)] For every integer $m \ge 3$, the explicit constant-norm ($M \equiv 82944$) family
+\[
+a_1(m) = 16 m^2,\quad a_2(m) = 4 m^2 - 24,\quad b_1(m) = 9 m^2 + 18 m - 9,\quad b_2(m) = 9 m^2 - 18 m - 9
+\]
+satisfies $\sqrt{a_1} + \sqrt{a_2} - \sqrt{b_1} - \sqrt{b_2} = -\frac{3}{2} m^{-7} - 15 m^{-9} + O(m^{-11})$, yielding $r(n, 2) \le \frac{2^{22}}{n^3 \sqrt{n}}$ for every $n \ge 144$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Explicit $k = 3$ Family and Global Bound --- Lean~4 Verified]
+\label{thm:k3-explicit}
+For every integer $m \ge 8$, the six strictly positive integers
+\begin{align*}
+a_1(m) &= 28968^2 (m^2 - 55), & b_1(m) &= 13720^2 (49 m^2 - 1295), \\
+a_2(m) &= 53125^2 (m^2 - 35), & b_2(m) &= 81600^2 (m^2 + 10 m + 20), \\
+a_3(m) &= 59049^2 (9 m^2 + 5), & b_3(m) &= 81600^2 (m^2 - 10 m + 20)
+\end{align*}
+satisfy $\max(a_i, b_j) = a_3(m) = \Theta(m^2)$ and $\sum_{i=1}^3 \sqrt{a_i(m)} - \sum_{j=1}^3 \sqrt{b_j(m)} = -\frac{730468750000}{7}\, m^{-11} + O(m^{-13})$. Consequently, $r(n, 3) \le 10^{70} / (n^5 \sqrt{n})$ for every integer $n \ge 31\,381\,100\,000\,000\,000$.
+\end{theorem}
+
+\begin{theorem}[Compact Explicit $k = 4$ Family and Global Bound --- Lean~4 Verified]
+\label{thm:k4-explicit}
+At $u = 5$, the six distinct rational nodes (each $\le 32$ bits)
+\[
+t = \left(-\frac{11}{4},\; -\frac{7}{4},\; \frac{1}{8},\; -\frac{1950401}{4041576},\; -\frac{2304476651}{923949684},\; -\frac{182532769}{1258501356}\right)
+\]
+and their exact rational weights of signature $(+4, -2)$ (bit-length $\le 177$, common denominator $W$ of $362$ bits, $c = 10$) yield $r(n, 4) \le 10^{1780} / (n^7 \sqrt{n})$ for every integer $n \ge 10^{232}$. Furthermore, our new Conic Jump ($k = 2 \to k = 4$) at $u = -4/11$ yields an even more compact $24$-bit rational $k = 4$ family (Section~\ref{sec:conic-jump}).
+\end{theorem}
+
+\begin{theorem}[Explicit $k = 5$ Global Bound --- Lean~4 Verified (New in v3)]
+\label{thm:k5-explicit}
+At $u = 100/19$, the Conic Jump from the base $k = 2$ nodes $(-66/19, 4/19)$ through $t_3 = -178/57$ and two Fermat steps from infinity produces eight distinct rational nodes $t_0 < t_1 < \dots < t_7 \in \QQ$ (all $\le 1113$ bits, signature $(+5, -3)$) matching all ten moments $\mu_0(100/19), \dots, \mu_9(100/19)$ identically with non-zero $10$th-moment residual $\sum_{i=0}^7 w_i t_i^{10} - \mu_{10}(100/19) \approx +3.562854 \neq 0$. Consequently, there exist explicit constants $C > 0$ and $N \ge 1$ such that for every integer $n \ge N$,
+\[
+r(n, 5) \le \frac{C}{n^9 \sqrt{n}},
+\]
+completely verified in Lean~4.36.0 (\texttt{K5UpperBound.lean}, theorem \texttt{k5\_upper\_bound}).
+\end{theorem}
+
+\begin{proposition}[Explicit Exact Rational $k = 6$ Family Achieving $O(n^{-23/2})$ --- New in v3]
+\label{prop:k6-explicit}
+At $u = 100/19$, starting from six nodes of the Lean-verified $k = 5$ family of Theorem~\ref{thm:k5-explicit} (dropping the $951$-bit node and one $1113$-bit node), one rational step on $E_1$ and one Fermat step from infinity on $E_2$ produce ten distinct rational nodes $t_1, \dots, t_{10} \in \QQ$ ($\le 60{,}502$ bits) and exact rational weights $w_1, \dots, w_{10} \in \QQ$ of signature $(+6, -4)$ matching all twelve moments $\mu_0(100/19), \dots, \mu_{11}(100/19)$ identically with $12$th-moment residual $\approx +30.7698 \neq 0$ (verified in exact rational arithmetic in \texttt{scripts/verify\_k6\_family.py}). By Lemma~\ref{lem:moment-reduction}, this gives an explicit rational polynomial family proving $r(n, 6) = O(n^{-23/2})$.
+\end{proposition}
+
+\subsubsection*{Tier~2: All-$k$ Constructive Upper Bound (Proved on Paper)}
+
+\begin{theorem}[All-$k$ Constructive Upper Bound]
+\label{thm:general-k}
+For every integer $k \ge 2$, there exist constants $C_k > 0$ and $N_k \ge 1$ such that for all integers $n \ge N_k$,
+\[
+r(n, k) \le C_k \, n^{-2k + 1/2}.
+\]
+In particular, $r(n, k) = O\!\left(n^{-2k + 1/2}\right)$ for every $k \ge 2$, improving Qian and Wang's general-$k$ construction~\cite{QianWang2006} by a factor of $n$ and strictly improving the best previously known asymptotic exponent for every $k \ge 3$.
+\end{theorem}
+
+In Version~3, we eliminate Mazur's Torsion Theorem completely from the base case $\mathcal{H}(3)$ by formalizing the elementary $p$-adic formal-group torsion-free theorem in Lean~4 (\texttt{EllipticCurve.lean}, Section~\ref{sec:zero-mazur}), together with the universal $\psi_3'(0)$ derivative and elementary Kronecker density on $\RR/\ZZ$. The convergence of real elliptic logarithms, Mazur's theorem for general $k \ge 4$ elliptic fibrations, and the inductive dipole-opening perturbation remain proved on paper in Sections~\ref{sec:prony}--\ref{sec:general-k}.
+
+\section{Even-Symmetric Quadratic Radicals, Prony Reformulation, and the Conic Jump}
+\label{sec:prony}
+
+Fix $u \in \QQ \setminus \{0, 4\}$ and consider the even-symmetric conjugate pair
+\begin{equation}
+\label{eq:conjugate-pair}
+f_u(x) := \sqrt{1 + \sqrt{u}\, x + x^2} + \sqrt{1 - \sqrt{u}\, x + x^2}
+= \sum_{j=0}^{\infty} \binom{1/2}{j} \mu_j(u)\, x^{2j},
+\end{equation}
+where the normalized moment sequence $\mu_j(u) \in \QQ[u]$ has the closed form
+\begin{equation}
+\label{eq:mu-closed-form}
+\mu_j(u) := \frac{2}{\binom{1/2}{j}} \sum_{r=0}^{j} \binom{1/2}{j + r} \binom{j + r}{2 r} u^r \in \QQ[u] \qquad (j \ge 0).
+\end{equation}
+For $u = -4$, $\mu_0 = 2$, $\mu_1 = 4$, $\mu_2 = 24$, $\mu_3 = 144$, $\mu_4 = \frac{4256}{5}$, $\mu_5 = \frac{35008}{7}, \dots$; for $u = 100/19$, $\mu_0 = 2$, $\mu_1 = -\frac{12}{19}$, $\mu_2 = \frac{1272}{361}, \dots$.
+
+\begin{lemma}[Reduction to Rational Signed-Measure Moments]
+\label{lem:moment-reduction}
+Fix $u \in \QQ \setminus \{0, 4\}$ and $k \ge 2$, and set $L := 2k - 2$. Suppose there exist $L$ distinct rational nodes $t_1, \dots, t_L \in \QQ$ and rational weights $w_1, \dots, w_L \in \QQ$ satisfying:
+\begin{enumerate}
+\item[(1)] \textbf{Moment matching:} $\sum_{i=1}^L w_i t_i^j = \mu_j(u)$ for all $j = 0, 1, \dots, 2k - 1$;
+\item[(2)] \textbf{Non-degeneracy:} $\sum_{i=1}^L w_i t_i^{2k} \neq \mu_{2k}(u)$;
+\item[(3)] \textbf{Signature:} exactly $k$ of the weights $w_i$ are strictly positive and $k - 2$ are strictly negative.
+\end{enumerate}
+Then $r(n, k) = O\!\left(n^{-2k + 1/2}\right)$.
+\end{lemma}
+
+\begin{proof}
+Substitute $y = \sqrt{u}\, x = c / m$ with $x^2 = c^2 / (u m^2)$, clear denominators of $w_1, \dots, w_L$ by $W := \operatorname{lcm}_i(\operatorname{denom}(w_i))$, and choose $c \in \ZZ_{>0}$ so that $q_i := A_i^2 t_i c^2 / u$, $s_j := B_j^2 t_j c^2 / u$, $r_{\mathrm{pair}} := W^2 c$, and $s_{\mathrm{pair}} := W^2 c^2 / u$ are all integers. For $m \ge m_0$, the $2k$ quadratic polynomials $a_i(m) = A_i^2 m^2 + q_i$ ($1 \le i \le k$), $b_j(m) = B_j^2 m^2 + s_j$ ($1 \le j \le k - 2$), and $b_{k-1,k}(m) = W^2 m^2 \pm r_{\mathrm{pair}} m + s_{\mathrm{pair}}$ are strictly positive integers bounded by $M_k m^2$, with
+\[
+\Delta(m) = \binom{1/2}{2k} \frac{W c^{4k}}{u^{2k}} \left(\sum_{i=1}^L w_i t_i^{2k} - \mu_{2k}(u)\right) m^{-(4k - 1)} + O\!\left(m^{-(4k + 1)}\right).
+\]
+Setting $m := \lfloor \sqrt{n / M_k} \rfloor$ for large $n$ yields $0 < |\Delta(m)| \le C_k n^{-2k + 1/2}$. (At $k = 5, u = 100/19$, this abstract reduction is completely formalized in Lean~4 as \texttt{k5\_moments\_to\_upper\_bound}.)
+\end{proof}
+
+\subsection{Prony Reformulation, Two-Quartic Step, and the Conic Jump ($k \to k + 2$)}
+\label{sec:conic-jump}
+
+Let $\langle \cdot \rangle_\mu : \QQ[t] \to \QQ$ denote the linear functional $\langle t^j \rangle_\mu := \mu_j(u)$. Given $L$ distinct nodes $t_1, \dots, t_L \in \QQ$ with monic nodal polynomial $Q(t) := \prod_{i=1}^L (t - t_i)$, the unique Vandermonde weights matching $\mu_0, \dots, \mu_{L-1}$ also match $\mu_L, \mu_{L+1}$ \emph{if and only if} $\langle Q(t) \rangle_\mu = \langle t Q(t) \rangle_\mu = 0$, with leading error $\sum w_i t_i^{L+2} - \mu_{L+2} = -\langle t^2 Q(t) \rangle_\mu$ (formalized for $L = 8$ in Lean~4 as \texttt{k5\_prony\_to\_moments}).
+
+Factoring $Q(t) = A(t)(t^2 + s t + p)$ with shifted moments $\nu_m := \langle t^m A(t) \rangle_\mu$ gives $\Delta(A) := \nu_1^2 - \nu_0 \nu_2$, $s_{\mathrm{num}} := -\nu_2 \nu_1 + \nu_3 \nu_0$, $p_{\mathrm{num}} := -\nu_1 \nu_3 + \nu_2^2$, and the quadratic discriminant numerator
+\begin{equation}
+\label{eq:disc-D}
+D(A) := s_{\mathrm{num}}^2 - 4 p_{\mathrm{num}} \Delta(A).
+\end{equation}
+Whenever $\Delta(A) \neq 0$ and $D(A) > 0$ is a rational square, the last two nodes $t_{L-1}, t_L = (-s \pm \sqrt{D(A)} / |\Delta(A)|)/2$ are distinct rationals.
+
+\begin{lemma}[Leading-Coefficient Identity and Automatic Rational Square --- Lean~4 Verified]
+\label{lem:leading-coeff}
+Let $B(t) = \prod_{i=1}^{L-3} (t - t_i)$ and $A_x(t) := B(t)(t - x)$.
+\begin{enumerate}
+\item[(1)] $D(A_x)$ is a polynomial of degree at most $4$ in $x$, with $x^4$-coefficient identically $D(B)$ (\texttt{leading\_coeff\_identity}).
+\item[(2)] If $(t_1, \dots, t_{L-2})$ is a valid $(k-1)$-solution with $A(t) = B(t)(t - t_{L-2})$ and $\delta := \langle t^2 A \rangle_\mu \neq 0$, then $D(B) = (c_0 \delta)^2 > 0$ with $c_0 := w_{L-2} B(t_{L-2}) \neq 0$ (\texttt{automatic\_rational\_square}).
+\end{enumerate}
+\end{lemma}
+
+\begin{proposition}[Conic Jump $k \to k + 2$ --- New in v3]
+\label{prop:conic-jump}
+Let $(t_1, \dots, t_{2k-2})$ be any valid rational $k$-solution with nodal polynomial $Q_k(t)$ and shifted moments $m_j := \langle t^j Q_k(t) \rangle_\mu$. Because $m_0 = m_1 = 0$ and $a := m_2 \neq 0$, write $b := m_3$, $c := m_4$, and shift by one additional node $t_*$:
+\[
+D\big(Q_k(t)(t - t_*)\big) = a^2 \left(4 a c - 3 b^2 + 2 a b\, t_* - 3 a^2 t_*^2\right).
+\]
+Thus the discriminant condition $D(Q_k(t)(t - t_*)) = \square$ collapses from a genus-$1$ quartic to the \emph{quadratic conic}
+\begin{equation}
+\label{eq:conic-jump}
+Y^2 + 3 X^2 = 12 (3 a c - 2 b^2), \qquad X := 3 a t_* - b.
+\end{equation}
+Whenever $12(3 a c - 2 b^2) > 0$ and every prime $p \equiv 2 \pmod{3}$ divides it to an even exponent,~\eqref{eq:conic-jump} has an infinite rational $1$-parameter family of nodes $t_* \in \QQ$. For each such $t_*$, the leading coefficient of $D(Q_k(t)(t - t_*)(t - y))$ is automatically $D(Q_k(t)(t - t_*)) = \square$ by Lemma~\ref{lem:leading-coeff}(1), so a \emph{single} Fermat step from infinity produces a $(k + 2)$-solution with dramatically smaller bit-length.
+\end{proposition}
+
+\begin{proof}
+Substituting $\nu_j = m_{j+1} - t_* m_j$ with $m_0 = m_1 = 0$ gives $\nu_0 = 0$, $\nu_1 = a$, $\nu_2 = b - a t_*$, $\nu_3 = c - b t_*$, hence $\Delta = a^2$, $s_{\mathrm{num}} = -a(b - a t_*)$, $p_{\mathrm{num}} = (b - a t_*)^2 - a(c - b t_*)$, and $D = a^2(4 a c - 3 b^2 + 2 a b t_* - 3 a^2 t_*^2)$. Completing the square $3 a^2 t_*^2 - 2 a b t_* = \frac{1}{3}((3 a t_* - b)^2 - b^2)$ yields~\eqref{eq:conic-jump}. By classical representation theory of the norm form $Y^2 + 3 X^2$ of $\ZZ[\omega]$,~\eqref{eq:conic-jump} admits rational points if and only if $12(3 a c - 2 b^2) > 0$ has even valuation at all primes $p \equiv 2 \pmod{3}$, and stereographic projection from any rational point gives a rational $1$-parameter family.
+\end{proof}
+
+\paragraph{Concrete Conic-Jump witnesses.}
+Applying Proposition~\ref{prop:conic-jump} to $k = 2 \to k = 4$:
+\begin{itemize}
+\item At $u = -4/11$, the base $k = 2$ nodes $(6/11, 20/11)$ yield the conic node $t_3 = 8/21$ and a single Fermat step gives the $24$-bit $k = 4$ family
+\[
+t = \left(\frac{6}{11},\; \frac{20}{11},\; \frac{8}{21},\; -\frac{525488}{22869},\; \frac{11906249}{8089851},\; \frac{7539956}{4632573}\right)
+\]
+of signature $(+4, -2)$ (beating our v2 $32$-bit family at $u = 5$; verified independently in exact \texttt{BigRational} Rust and SymPy).
+\item At $u = 100/19$, the base $k = 2$ nodes $(-66/19, 4/19)$ yield the conic node $t_3 = -178/57$ and an $18$-bit Fermat node $t_4 = -783511/158004$, from which two further Fermat steps produce our $1113$-bit Lean-verified $k = 5$ family (Theorem~\ref{thm:k5-explicit}) and our explicit $60{,}502$-bit $k = 6$ family (Proposition~\ref{prop:k6-explicit}).
+\end{itemize}
+
+\section{Zero-Mazur $p$-Adic Elliptic Curves and Universal Dipole Lemmas}
+\label{sec:zero-mazur}
+
+\subsection{Eliminating Mazur's Torsion Theorem on $E_1^{(3)}$ in Pure Lean~4}
+
+In our v2 paper, proving that the rational point $[P_0^+ - P_0^-]$ on the base curve $E_1^{(3)}$ at $u = -4$ has infinite order relied on computing $j \cdot P_0 \neq \mathcal{O}$ for $1 \le j \le 12$ and invoking Mazur's Torsion Theorem~\cite{Mazur1977}. In Version~3, we eliminate Mazur's Theorem completely from $E_1^{(3)}$ by proving the elementary $p$-adic formal-group torsion-free theorem from scratch in Lean~4.36.0 (\texttt{EllipticCurve.lean}).
+
+\begin{theorem}[$p$-Adic Formal-Group Torsion-Free Theorem --- Lean~4 Verified]
+\label{thm:formal-group}
+Let $E : y^2 = x^3 + a_2 x^2 + a_4 x + a_6$ ($a_2, a_4, a_6 \in \ZZ$) be an integral short Weierstrass elliptic curve over $\QQ$, and let $p \ge 3$ be an odd prime. Define the $r$-th $p$-adic formal-group kernel $E_r(\QQ_p)$ ($r \ge 1$) to consist of $\mathcal{O}$ together with all affine points $P = (x, y) \in E(\QQ)$ satisfying $y \neq 0$, $v_p(t(P)) \ge r$, and $v_p(w(P)) \ge 3r$, where $t(P) := -x/y$ and $w(P) := -1/y$. Then:
+\begin{enumerate}
+\item[(1)] \textbf{Group closure and congruence (\texttt{formal\_kernel\_add}):} For any $P_1, P_2 \in E_r(\QQ_p)$, $P_1 + P_2 \in E_r(\QQ_p)$ and
+\[
+t(P_1 + P_2) \equiv t(P_1) + t(P_2) \pmod{p^{3r} \ZZ_{(p)}}.
+\]
+\item[(2)] \textbf{Torsion-freeness (\texttt{formal\_group\_torsion\_free}):} $E_1(\QQ_p)$ is torsion-free: every $P \in E_1(\QQ_p) \setminus \{\mathcal{O}\}$ satisfies $n \cdot P \neq \mathcal{O}$ for all integers $n \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (completely formalized in \texttt{EllipticCurve.lean})]
+In $(t, w)$-coordinates the curve equation is $w = t^3 + a_2 t^2 w + a_4 t w^2 + a_6 w^3$. The secant or tangent line $y = \lambda x + \mu$ through $P_1, P_2 \in E_r(\QQ_p)$ takes the form $w = \alpha t + \beta$ with $v_p(\alpha) \ge 2r$ and $v_p(\beta) \ge 3r$ (where $\beta \neq 0$ in the doubling case because $p \neq 2$). Comparing $t^3$- and $t^2$-coefficients in the cubic intersection identity yields the exact Vieta relation
+\[
+t(P_1 + P_2) - (t(P_1) + t(P_2)) = \frac{a_2 \beta + 2 a_4 \alpha \beta + 3 a_6 \alpha^2 \beta}{1 + a_2 \alpha + a_4 \alpha^2 + a_6 \alpha^3} \in p^{3r} \ZZ_{(p)}.
+\]
+By induction, $t(m \cdot P) \equiv m \cdot t(P) \pmod{p^{3r} \ZZ_{(p)}}$ for all $m \ge 1$. If $P \neq \mathcal{O}$ has finite exact valuation $r := v_p(t(P)) \ge 1$, then $p$-multiplication preserves non-zero exact valuation $r \mapsto r + 1$ (since $3r \ge r + 2$ for all $r \ge 1$), while coprime multiplication $m \cdot P$ ($p \nmid m$) preserves $v_p(t(m \cdot P)) = r$. Factoring any $n \ge 1$ as $n = p^a m$ with $p \nmid m$ therefore yields $v_p(t(n \cdot P)) = r + a < \infty$, so $n \cdot P \neq \mathcal{O}$.
+\end{proof}
+
+\begin{corollary}[Zero-Mazur Infinite Order on $E_1^{(3)}$ --- Lean~4 Verified]
+\label{cor:e1-k3-inf}
+At $u = -4$, transforming the base $k = 3$ quartic $E_1^{(3)} : Y^2 = 225 x^4 - 2680 x^3 + 8104 x^2 - 736 x + 16$ birationally to the integral short Weierstrass model
+\[
+E_1^{(3)} \;:\; W^2 = U^3 + 8104 U^2 + 1958080 U + 120102400
+\]
+sends $[P_0^+ - P_0^-]$ to $P_0 = (360, 43840) \in E_1^{(3)}(\QQ)$, whose exact double is
+\[
+2 P_0 = \left(-\frac{2187000}{137^2},\; \frac{1609935040}{137^3}\right) \in E_1(\QQ_{137}) \setminus \{\mathcal{O}\}
+\]
+at the odd prime $p = 137$ ($v_{137}(t(2P_0)) = 1$, $v_{137}(w(2P_0)) = 3$). By Theorem~\ref{thm:formal-group}, $n \cdot P_0 \neq \mathcal{O}$ for every integer $n \ge 1$ (\texttt{e1\_k3\_infinite\_order})---with zero reliance on Mazur's Torsion Theorem.
+\end{corollary}
+
+\subsection{Universal $3$-Torsion Derivative, Kronecker Density, and Dipole Opening}
+
+We also formalize in \texttt{EllipticCurve.lean} the exact dual-number calculation of $\psi_3'(0)$ (\texttt{universal\_D2\_dual\_coeffs}, \texttt{universal\_psi3\_derivative}) and elementary Kronecker density on $S^1 = \RR/\ZZ$ via the pigeonhole principle (\texttt{kronecker\_dense\_mod\_one}):
+
+\begin{lemma}[Universal $3$-Torsion, Non-Vanishing $\psi_3'(0)$, and Dipole Opening]
+\label{lem:universal-dipole}
+Let $(t_1, \dots, t_L)$ be any valid $m$-solution ($m \ge 2$, $L = 2m - 2$) with non-zero weights $(w_1, \dots, w_L)$ and nodal polynomial $Q(t) = A_{\mathrm{prev}}(t)(t - t_{L-1})(t - t_L)$, where $\delta_Q := \langle t^2 Q(t) \rangle_\mu \neq 0$. Translate coordinates so $t_L = 0$ and $t_{L-1} = -a$ ($a \neq 0$), and set $n_1 := \langle t A_{\mathrm{prev}}(t) \rangle_\mu \neq 0$, $c_0 := \langle (t + a) A_{\mathrm{prev}}(t) \rangle_\mu \neq 0$. For small $\varepsilon \in \QQ$ with $D_1(-a + \varepsilon) = \square$, consider $E_2(\varepsilon) : Z^2 = D_2(\varepsilon, y) := D(A_{\mathrm{prev}}(t)(t + a - \varepsilon)(t - y))$. Then:
+\begin{enumerate}
+\item[(1)] \textbf{Exact universal $3$-torsion at $\varepsilon = 0$ (\texttt{universal\_D2\_zero}):} $D_2(0, y) = c_0^2 \delta_Q^2 y(y(y - s_4)^2 - 4 \delta_Q / c_0)$ ($s_4 := \langle t^3 Q \rangle_\mu / \delta_Q$), so $y = 0$ lies on the unbounded component containing $Q_\infty^\pm$ and $[Q_\infty^- - Q_\infty^+]$ has exact order $3$ at $\varepsilon = 0$.
+\item[(2)] \textbf{Universal non-vanishing $\psi_3'(0)$ (\texttt{universal\_psi3\_derivative}):} In Weierstrass form with $Q_\infty^+$ at infinity, the $3$-division polynomial of $[Q_\infty^- - Q_\infty^+]$ satisfies identically in dual numbers $\bmod\,\varepsilon^2$:
+\[
+\psi_3(0) = 0, \qquad \psi_3'(0) = 196608 \, a \, \delta_Q^{10} \, n_1 \, c_0^5 \neq 0.
+\]
+Hence for every sufficiently small rational $\varepsilon \neq 0$ with $D_1(-a + \varepsilon) = \square$, $E_2(\varepsilon)(\QQ)$ is dense in the unbounded real component of $E_2(\varepsilon)(\RR)$ (via Mazur's Torsion Theorem~\cite{Mazur1977} and Kronecker density if smooth, or stereographic projection if singular).
+\item[(3)] \textbf{Dipole opening, unbounded scale $R' \to +\infty$, and opposite signs:} For $\varepsilon \to 0$ with $\operatorname{sgn}(\varepsilon) = \operatorname{sgn}(\delta_Q / (a n_1))$, the dipole interval $I_{\mathrm{dip}}(\varepsilon)$ between $y_{\mathrm{root}}(\varepsilon)$ and $y_{\mathrm{pole}}(\varepsilon)$ satisfies $y_{\mathrm{pole}}(\varepsilon) - y_{\mathrm{root}}(\varepsilon) = -\frac{a^2 n_1^2}{4 \delta_Q c_0}\varepsilon^2 + O(\varepsilon^3)$ inside the unbounded component. Across $I_{\mathrm{dip}}(\varepsilon)$, $R' = \tau_2 / \tau_1 = \frac{\delta_Q}{a n_1 \varepsilon} + O(1) \to +\infty$, $\lambda' = \tau_0 \tau_2 / \tau_1^2$ sweeps $(\frac{3}{4}, 1)$, the two new nodes carry strictly opposite-signed weights $(+1, -1)$ while all $L$ old weights vary by $O(\varepsilon)$, and $\langle t^2 Q_{\mathrm{new}} \rangle_\mu \sim r_1 r_2 (R')^2 \delta_Q \neq 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts~(1) and~(2) follow from the exact algebraic identities formalized in \texttt{UniversalLemmas.lean} and \texttt{EllipticCurve.lean} together with injectivity of the real elliptic logarithm $\alpha(\varepsilon) : E_2(\varepsilon)(\RR)^\circ \xrightarrow{\sim} \RR/\ZZ$ (since $\min\{|p/q - 1/3| : 1 \le q \le 12,\, \gcd(p, q) = 1,\, q \neq 3\} = \frac{1}{33}$ and $q = 3$ is excluded by $\psi_3'(0) \neq 0$). Part~(3) follows by expanding $y = -\frac{n_1}{c_0}\varepsilon + y_2 \varepsilon^2$, verifying $1/\lambda' < r_1 < r_2$ for the roots of $(1 - \lambda') r^2 - r + 1 = 0$, and applying Lagrange interpolation in translated and untranslated coordinates.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:general-k}: $r(n, k) = O(n^{-2k + 1/2})$ for All $k \ge 2$}
+\label{sec:general-k}
+
+Fix $u = -4$. For $k = 2$, $(t_1, t_2) = (0, 6)$ with $(w_1, w_2) = (\frac{4}{3}, \frac{2}{3})$ satisfies Lemma~\ref{lem:moment-reduction} (\texttt{base\_k2\_moments}). For $m \ge 3$, define the induction hypothesis $\mathcal{H}(m)$ with fixed open interval $J \ni \lambda_0 = \frac{21}{25}$ ($\overline{J} \subset (\frac{3}{4}, 1)$): there exists $B_m > 0$ such that for every $M > 0$, there exist $L = 2m - 2$ distinct rationals $t_1, \dots, t_L \in \QQ$ satisfying Lemma~\ref{lem:moment-reduction} for $k = m, u = -4$ such that $\nu_j := \langle t^j \prod_{i=1}^{L-2}(t - t_i) \rangle_\mu$ satisfy (a) $\delta := \nu_2 \neq 0$, $|\nu_j / \delta| \le B_m$ ($j = 3, 4, 5$), and (b) $\nu_1 = \delta / R$, $\nu_0 = \lambda \delta / R^2$ with $R > M$ and $\lambda \in J$.
+
+\paragraph{Base case $\mathcal{H}(3)$ (zero Mazur on $E_1^{(3)}$).}
+Perturbing $t_1 = 0 \to \varepsilon$ on $(0, 6)$ defines $E_1^{(3)} : Y^2 = \frac{4096}{25}(225 \varepsilon^4 - 2680 \varepsilon^3 + 8104 \varepsilon^2 - 736 \varepsilon + 16)$. Our pure-Rust certifier (\texttt{pandroots 0.31.0} + \texttt{pandrealpcs 0.31.0}, Section~\ref{sec:rust-cert}) proves that $D_1(\varepsilon)$ has four simple real branch points $0 < r_1 \approx 0.03530 < r_2 \approx 0.05769 < r_3 \approx 5.89340 < r_4 \approx 5.92472$, so $P_0^\pm = (0, \pm \frac{256}{5})$ lie strictly on the unbounded real component $(-\infty, r_1] \cup [r_4, +\infty)$. By Corollary~\ref{cor:e1-k3-inf} (proved purely in Lean~4 at $p = 137$, without Mazur's Theorem), $[P_0^+ - P_0^-]$ has infinite order; by Kronecker density (\texttt{kronecker\_dense\_mod\_one}), $E_1^{(3)}(\QQ)$ is dense near $\varepsilon = 0$. Applying Lemma~\ref{lem:universal-dipole}(2)--(3) to a sufficiently small rational $\varepsilon > 0$ yields $\mathcal{H}(3)$.
+
+\paragraph{Inductive step $\mathcal{H}(m) \implies \mathcal{H}(m + 1)$ ($m \ge 3$).}
+Setting $e := 1/R$ and $x = \xi R$, direct substitution yields the universal $m$-independent, $B_m$-independent limit (\texttt{universal\_U1\_limit}):
+\begin{equation}
+\label{eq:U1}
+\frac{e^2 D_1(\xi R)}{\delta^4} = \xi^2 \Big((4\lambda - 3)\xi^2 + 2\xi - 3\Big) + e\, g_e(\xi).
+\end{equation}
+Inverting $w = 1/\xi$ maps the unbounded component onto $[w_-(e), w_+(e)]$ bounded away from $\xi = 0$, where dominated convergence sends the real elliptic logarithm of $[P_0^+ - P_0^-]$ uniformly to the circle angle of $z(\lambda) = 2 v(\lambda)^2 - 1 + 2 i v(\lambda)\sqrt{1 - v(\lambda)^2}$ with $v(\lambda) = (1 + 3\sqrt{4\lambda - 3}) / \sqrt{48\lambda - 32}$. At the center $\lambda_0 = \frac{21}{25}$,
+\[
+z(\lambda_0) = \frac{23 + 7 i \sqrt{3}}{26}, \qquad |z|^2 = 1, \qquad z + z^{-1} = \frac{23}{13} \notin \ZZ,
+\]
+so $z^n \neq 1$ for all $n \ge 1$ (\texttt{z\_center\_norm\_sq}, \texttt{z\_center\_not\_root\_of\_unity} in Lean~4), giving $d_0 := \min_{1 \le j \le 12} |z(\lambda_0)^j - 1| = 0.457564\dots > 0$. Fixing $J \ni \lambda_0$ so $|z(\lambda)^j - 1| \ge d_0 / 2$ on $\overline{J}$ ($1 \le j \le 12$) gives $M_1(B_m) > 0$ such that any $m$-solution with $R > M_1$ has dense rational points on $E_1(\RR)^\circ$ (by Mazur's Torsion Theorem + Kronecker density if smooth, or stereographic projection if singular). Fixing one such $m$-solution defines $B_{m+1} := 1 + \max_{j \in \{3, 4, 5\}} |\langle t^j Q \rangle_\mu / \delta_Q|$; then for any threshold $M' > 0$, choosing small rational $\varepsilon$ near $t_{L-1}$ and applying Lemma~\ref{lem:universal-dipole}(2)--(3) establishes $\mathcal{H}(m + 1)$ and proves Theorem~\ref{thm:general-k}. \qed
+
+\paragraph{250-digit real-geometry check.}
+Part~2 of \texttt{scripts/verify\_general\_k.py} executes the \emph{real} dipole-opening chain at $250$-digit precision for $k = 2 \dots 8$ (Table~\ref{tab:inductive}), verifying real dipole geometry, $(R, \lambda)$-scaling, and signature preservation $(+k, -(k-2))$ (testing real geometry only; exact $\QQ$-realizability is established explicitly for $k = 2, 3, 4, 5, 6$ in Section~\ref{sec:explicit} and proved theoretically for all $k$ by Theorem~\ref{thm:general-k}).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{250-digit real-geometry test of the inductive dipole chain from $k = 2$ to $k = 8$ at $u = -4$ (\texttt{scripts/verify\_general\_k.py}, Part~2).}
+\label{tab:inductive}
+\begin{tabular}{@{}cccccr@{}}
+\toprule
+$k$ & Target Bound & Signature & Scale $R$ & $\lambda$ & $\max_{0 \le j < 2k} |\text{err}_j|$ \\
+\midrule
+$3$ & $O(n^{-5.5})$ & $(+3, -1)$ & $2.67 \times 10^{3}$ & $0.8403$ & $1.76 \times 10^{-238}$ \\
+$4$ & $O(n^{-7.5})$ & $(+4, -2)$ & $2.03 \times 10^{5}$ & $0.8400$ & $4.30 \times 10^{-225}$ \\
+$5$ & $O(n^{-9.5})$ & $(+5, -3)$ & $2.67 \times 10^{7}$ & $0.8400$ & $1.13 \times 10^{-207}$ \\
+$6$ & $O(n^{-11.5})$ & $(+6, -4)$ & $5.38 \times 10^{9}$ & $0.8400$ & $7.64 \times 10^{-185}$ \\
+$7$ & $O(n^{-13.5})$ & $(+7, -5)$ & $2.20 \times 10^{12}$ & $0.8400$ & $3.97 \times 10^{-157}$ \\
+$8$ & $O(n^{-15.5})$ & $(+8, -6)$ & $9.03 \times 10^{14}$ & $0.8400$ & $2.16 \times 10^{-123}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explicit Polynomial Families for $k = 2, 3, 4, 5, 6$}
+\label{sec:explicit}
+
+\subsection{Explicit Lean-Verified Families for $k = 2, 3, 4$}
+
+For $k = 2$ ($u = -4$, $(t_1, t_2) = (0, 6)$), the algebraic norm $M(a_1, a_2, b_1, b_2)$ evaluates identically to the constant $82944$ (\texttt{K2Bounds.lean}), giving Theorem~\ref{thm:k2-bounds}(b) without Taylor series. For $k = 3$ ($u = 5$, nodes $(-\frac{11}{4}, -\frac{7}{4}, -\frac{37}{28}, \frac{1}{36})$, $W = 81600$, $c = 10$), pure degree-$6$ polynomial squaring (\texttt{sqrt\_one\_add\_approx}, \texttt{k3\_pair\_approx}) establishes Theorem~\ref{thm:k3-explicit} (\texttt{K3UpperBound.lean}). For $k = 4$ ($u = 5$, six nodes $\le 32$ bits, $W = 362$ bits, $c = 10$), pure degree-$8$ polynomial squaring (\texttt{sqrt\_one\_add\_approx8}, \texttt{k4\_pair\_approx}) establishes Theorem~\ref{thm:k4-explicit} (\texttt{K4UpperBound.lean}).
+
+\subsection{Lean-Verified $k = 5$ Family ($u = 100/19$, $\le 1113$ bits): Proof of Theorem~\ref{thm:k5-explicit}}
+\label{sec:k5-lean}
+
+At $u = 100/19$, the Conic Jump (Proposition~\ref{prop:conic-jump}) from the base $k = 2$ nodes $(-66/19, 4/19)$ via $t_3 = -178/57$ and $t_4 = -783511/158004$ ($18$ bits), followed by two Fermat steps from infinity on $E_1$ and $E_2$, yields eight strictly ordered rational nodes $t_0 < t_1 < \dots < t_7$ (Table~\ref{tab:k5-family}), all of bit-length at most $1113$ (improving our v2 $u = 5$ witness of $1359$ bits).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Compact exact rational $k = 5$ solution at $u = 100/19$, completely kernel-verified in Lean~4.36.0 (\texttt{K5UpperBound.lean}) and independently verified in \texttt{scripts/verify\_k5\_family.py}. Moments $0 \dots 9$ vanish identically; moment $10$ residual $\approx +3.562854 \neq 0$.}
+\label{tab:k5-family}
+\begin{tabular}{@{}crrcrc@{}}
+\toprule
+$i$ & $t_i$ (approx.) & $\operatorname{bits}(t_i)$ (num/den) & $w_i$ (approx.) & Sign & Exact value (small nodes) \\
+\midrule
+$0$ & $-4.958805$ & $20 / 18$ & $+3.1329 \times 10^{-5}$ & $+$ & $-783511 / 158004$ \\
+$1$ & $-3.473684$ & $7 / 5$ & $-1.7423 \times 10^{-2}$ & $-$ & $-66 / 19$ \\
+$2$ & $-3.122807$ & $8 / 6$ & $+1.3721 \times 10^{-1}$ & $+$ & $-178 / 57$ \\
+$3$ & $-2.907411$ & $1113 / 1111$ & $+3.9282 \times 10^{-1}$ & $+$ & $1113$-bit rational \\
+$4$ & $-1.527387$ & $951 / 950$ & $-2.7951 \times 10^{-1}$ & $-$ & $951$-bit rational \\
+$5$ & $-0.529831$ & $136 / 137$ & $-1.0064 \times 10^{0}$ & $-$ & $137$-bit rational \\
+$6$ & $-0.392632$ & $1111 / 1113$ & $+2.6635 \times 10^{0}$ & $+$ & $1113$-bit rational \\
+$7$ & $+0.210526$ & $3 / 5$ & $+1.0970 \times 10^{-1}$ & $+$ & $4 / 19$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Fast kernel-verified proof architecture.}
+Directly expanding the $22{,}655$-bit common weight denominator $W$ in decimal inside a proof assistant would be prohibitively slow. Instead, \texttt{K5UpperBound.lean} formalizes three clean general theorems:
+\begin{enumerate}
+\item \texttt{sqrt\_one\_add\_approx10} and \texttt{k5\_pair\_approx}: pure degree-$10$ polynomial squaring enclosures $|\sqrt{1 + t} - T_{10}(t)| \le \frac{1}{50}|t|^{11}$ ($|t| \le \frac{1}{4}$) and $|P_{100/19}(z) - Q_{\mathrm{pair},10}(z^2)| \le \frac{1}{2} z^{22}$ ($0 \le z \le \frac{1}{10}$).
+\item \texttt{k5\_prony\_to\_moments}: exact algebraic equivalence showing that $\langle Q \rangle_\mu = \langle X Q \rangle_\mu = 0$ and $\langle X^2 Q \rangle_\mu \neq 0$ force the Lagrange weights $w_i = \langle Q_i \rangle_\mu / \prod_{j \neq i}(t_i - t_j)$ to match all ten moments $0 \dots 9$ and miss moment $10$.
+\item \texttt{k5\_moments\_to\_upper\_bound}: abstract denominator clearing with $W := \prod_i \operatorname{denom}(w_i)$ and $c := 100 \prod_i \operatorname{denom}(t_i)$ (never expanding $W$ or $c$ in decimal!), proving $r(n, 5) \le C / (n^9 \sqrt{n})$ for all $n \ge N$.
+\end{enumerate}
+Instantiating the theorem on \texttt{k5\_t} requires only iterated moment shifting (\texttt{shiftSeq}) by the five small nodes first (yielding a $6$-element list of $\le 204$-bit rationals) and then by the three large nodes, verifying $\langle Q \rangle_\mu = 0$, $\langle X Q \rangle_\mu = 0$, $\langle X^2 Q \rangle_\mu \neq 0$, and all eight weight signs via \texttt{norm\_num} in seconds.
+
+\subsection{Explicit Exact Rational Family for $k = 6$ ($u = 100/19$, $O(n^{-23/2})$)}
+
+Dropping the $951$-bit node $t_4$ and one $1113$-bit node from the $k = 5$ family of Table~\ref{tab:k5-family} leaves a $6$-node prefix on which $D_1$ admits both dropped nodes as exact rational points by Lemma~\ref{lem:leading-coeff}(2). One chord/Fermat step on $E_1$ followed by one Fermat step from infinity on $E_2$ produces ten distinct rational nodes of bit-length $\le 60{,}502$ with exact signature $(+6, -4)$, exact Prony vanishing $\langle Q \rangle_\mu = \langle X Q \rangle_\mu = 0$ (all $12$ moments $0 \dots 11$ identically zero), and $12$th-moment residual $-\langle X^2 Q \rangle_\mu \approx +30.7698 \neq 0$ (\texttt{scripts/verify\_k6\_family.py}). By Lemma~\ref{lem:moment-reduction}, this establishes Proposition~\ref{prop:k6-explicit} directly in exact rational arithmetic.
+
+\section{Sharp Effective Lower Bounds and Exhaustive Search Records}
+\label{sec:lower-bounds}
+
+For $k = 2$, the integer norm $M := ((a_1 + a_2 - b_1 - b_2)^2 - 4 a_1 a_2 - 4 b_1 b_2)^2 - 64 a_1 a_2 b_1 b_2 \in \ZZ$ factors over the four conjugate signs of $\sqrt{a_1} \pm \sqrt{a_2} \pm \sqrt{b_1} \pm \sqrt{b_2}$. Optimizing the normalized conjugate product $\Phi$ over $(u_1, u_2, v_1, v_2) \in (0, 1]^4$ gives the exact continuous maximum $\Phi \le \frac{27}{8}$ at $S = \frac{3}{2}$ ($u = (1, \frac{1}{2})$, $v = (\frac{3}{4}, \frac{3}{4})$) and the unconditional bound $\Phi \le 4$ for every $n \ge 2$, proving Theorem~\ref{thm:k2-bounds}(a) in \texttt{K2Bounds.lean}.
+
+Exhaustive exact search up to $N = 4000$ ($k = 2$) and $N = 350$ ($k = 3$) finds tightest records $(446, 1152)$ vs.\ $(514, 1049)$ ($\Delta = 1.5405 \times 10^{-11}$, $\Delta n^{7/2} = 0.799$, within $2.7\times$ of $\frac{8}{27}$) and $(85, 110, 214)$ vs.\ $(90, 99, 222)$ ($\Delta = 4.810 \times 10^{-13}$, $-\log\Delta / \log n = 5.250$, $\Delta n^{11/2} = 3.865$).
+
+\section{The 7-Moment $k = 3$ Diophantine Surface ($O(n^{-13/2})$) and a New Real 2-Pair Curve}
+\label{sec:seven-moment}
+
+\subsection{Lean-4-Verified Algebraic Structure of the 1-Pair + 4-Pure Surface}
+
+In shifted coordinates $v := 1/u$ and $y_i := (t_i - 1)/u$, writing $Q(y) = \prod_{i=1}^4 (y - y_i) = y^4 + e_1 y^3 + e_2 y^2 + e_3 y + e_4$, the three $7$-moment Prony equations $\langle Q \rangle_{\tilde\mu} = \langle y Q \rangle_{\tilde\mu} = \langle y^2 Q \rangle_{\tilde\mu} = 0$ ($v \neq \frac{1}{4}$) collapse identically to the affine relations (all completely formalized in Lean~4 in \texttt{SevenMomentSurface.lean}):
+\begin{align*}
+v &= \frac{168 e_2 - 222 e_1 + 247}{192}, \\
+E_3 &:\; 7770 e_1^2 - 5880 e_1 e_2 - 17381 e_1 + 5040 e_2 + 6720 e_3 + 10426 = 0, \\
+E_4 &:\; 233100 e_1^2 + 10080 e_1 e_2 - 671580 e_1 - 141120 e_2^2 + 111888 e_2 + 1290240 e_4 + 453947 = 0
+\end{align*}
+(\texttt{seven\_moment\_affine\_collapse}). Furthermore, \texttt{SevenMomentSurface.lean} proves:
+\begin{enumerate}
+\item \textbf{Exact Hankel determinants:} $\det(H_3(v)) = -(4v - 1)^2 / 40$ (\texttt{seven\_moment\_hankel\_det3}) and $\det(H_4(v)) = (4v - 1)^3 (420 v - 97) / 4704000$ (\texttt{seven\_moment\_hankel\_det4}), forcing any real $(+3, -1)$ realization into the open window $v \in (\frac{97}{420}, \frac{1}{4})$.
+\item \textbf{Exact $p$-adic denominator constraint (\texttt{seven\_moment\_padic\_obstruction}):} for any rational roots $y_i = n_i / D$ with $D \neq 0$, $42 \mid D$ (since every non-constant coefficient of $E_4$ is $0 \bmod 42$ while $453947$ is coprime to $42$).
+\item \textbf{Magic-line genus-$2$ slice (\texttt{seven\_moment\_magic\_line\_factor}, \texttt{seven\_moment\_magic\_line\_disc}):} along $e_2 = (90 e_1 - 37)/120$, $(y + \frac{1}{4})$ factors out identically, leaving a cubic with degree-$5$ discriminant
+\[
+\Delta(e_1) = 2 e_1^5 - \frac{1141}{60} e_1^4 + \frac{4999}{70} e_1^3 - \frac{834749}{6300} e_1^2 + \frac{191494}{1575} e_1 - \frac{7307956}{165375}.
+\]
+Our Rust certifier (\texttt{pandroots 0.31.0} + \texttt{pandrealpcs 0.31.0}) proves all $5$ complex roots of $\Delta(e_1)$ are simple ($3$ real, $2$ complex), certifying genus~$2$ (hence finitely many rational points by Faltings' Theorem).
+\end{enumerate}
+
+Modular sieving over $85{,}425{,}298$ bounded-height rational candidates on this $1$-pair + $4$-pure surface yielded zero non-trivial rational hits (an empirical observation, not a non-existence theorem).
+
+\subsection{New 2-Conjugate-Pair + 2-Pure-Term 7-Moment $k = 3$ Real Curve (Certified in Rust)}
+
+Beyond the $1$-pair + $4$-pure ansatz, we investigate the \emph{$2$-conjugate-pair + $2$-pure-term} $k = 3$ ansatz:
+\begin{align*}
+F(x) &= \Big(\sqrt{1 + 2 x + u_1 x^2} + \sqrt{1 - 2 x + u_1 x^2}\Big)
+- w_2 \Big(\sqrt{1 + 2 a_2 x + u_2 x^2} + \sqrt{1 - 2 a_2 x + u_2 x^2}\Big) \\
+&\quad + c_1 \sqrt{1 + t_1 x^2} - c_2 \sqrt{1 + t_2 x^2}
+\end{align*}
+with $A_1 = 1$, $A_2 = a_2^2 \in \QQ_{>0}$, and positive weights $w_2, c_1, c_2 > 0$ (giving $3$ square roots on each side). Vanishing of moments $m = 0, \dots, 6$ imposes $7$ polynomial equations in $8$ real unknowns $(A_2, u_1, u_2, w_2, c_1, c_2, t_1, t_2)$, cutting out a $1$-dimensional algebraic curve!
+
+\begin{proposition}[Certified Real $(+3, -3)$ Solution on the 2-Pair + 2-Pure 7-Moment Curve]
+\label{prop:2pair-2pure}
+At the rational slice $A_2 = \frac{1}{4}$ ($a_2 = \frac{1}{2}$), clearing denominators by $[1, 2, 8, 32, 640, 3584, 43008]$ produces an exact integer $7 \times 7$ polynomial system (all coefficients $< 2^{29}$, exact in IEEE-754 double precision). Using interval-arithmetic Krawczyk contraction (\texttt{pandsysroots 0.34.0}), the real-centered ball $B_\infty(z_0, \rho)$ of radius $\rho = 1.874 \times 10^{-9}$ around
+\begin{align*}
+u_1 &\approx +0.9513699900, & u_2 &\approx -0.2111547486, & w_2 &\approx +1.5097229731, \\
+c_1 &\approx +1.0202999745, & c_2 &\approx +0.0008540283, & t_1 &\approx -1.2685053601, & t_2 &\approx +1.0723643406
+\end{align*}
+contains a unique simple complex root $z^* \in \CC^7$. By complex conjugation invariance of the real system, $\overline{z^*} = z^* \in \RR^7$ is strictly real, satisfies $w_2^*, c_1^*, c_2^* > 0$ and $t_1^* < 0 < t_2^*$ throughout $B_\infty(z_0, \rho)$, and has $7$th moment $M_7(z^*) \approx -0.0390819583 \neq 0$, yielding $F(x) = \Theta(x^{14})$ over $\RR$ (also polished to $60$ digits with $\max_{0 \le m \le 6} |F_m| = 1.46 \times 10^{-58}$ in \texttt{scripts/verify\_seven\_moment\_barrier.py}).
+\end{proposition}
+
+Whether this $1$-dimensional $2$-pair + $2$-pure $7$-moment curve contains any \emph{rational} point with $w_2, c_1, c_2 > 0$ (which would yield $r(n, 3) = O(n^{-13/2})$ and refute $r(n, 3) = \Omega(n^{-6})$) is an intriguing open Diophantine question.
+
+\section{Lean 4.36.0 Formalization, Pure-Rust Certification, and Axiom Audit}
+\label{sec:lean}
+\label{sec:rust-cert}
+
+\subsection{Lean 4.36.0 Library (\texttt{SumOfSquareRoots})}
+
+The Lean~4.36.0 + Mathlib library \texttt{SumOfSquareRoots} (Table~\ref{tab:lean}, $5{,}200$ library lines plus a $39$-line axiom audit) verifies all explicit global theorems for $k = 2, 3, 4, 5$, the zero-Mazur $p$-adic formal-group theorem and infinite order on $E_1^{(3)}$, the universal $\psi_3'(0)$ derivative and Kronecker density, the universal $U_1(\xi)$ and non-torsion lemmas, and the algebraic/$p$-adic structure of the $7$-moment $k = 3$ surface. Running \texttt{lake build SumOfSquareRoots \&\& lake env lean check\_axioms.lean} confirms zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and strictly the three standard axioms \texttt{[propext, Classical.choice, Quot.sound]} across all $37$ audited declarations.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Module map of the Lean~4.36.0 library \texttt{SumOfSquareRoots} (all $37$ audited declarations depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+Module & Lines & Key Verified Declarations \\
+\midrule
+\texttt{Basic.lean} & 284 &
+\texttt{diff2}--\texttt{diff5}, \texttt{T6}, \texttt{T8}, \texttt{T10}, \texttt{sqrt\_one\_add\_approx}, \texttt{sqrt\_one\_add\_approx8}, \texttt{sqrt\_one\_add\_approx10} ($\le \frac{1}{50}|t|^{11}$) \\[3pt]
+\texttt{K2Bounds.lean} & 722 &
+\texttt{k2\_norm\_identity}, \texttt{k2\_exact\_constant\_bound} ($\frac{27}{8}$), \texttt{k2\_lower\_bound}, \texttt{k2\_upper\_bound\_family}, \texttt{k2\_upper\_bound} \\[3pt]
+\texttt{K3UpperBound.lean} & 408 &
+\texttt{Qpair}, \texttt{k3\_exact\_moment\_cancellation}, \texttt{k3\_pair\_approx}, \texttt{k3\_upper\_bound} ($r(n, 3) \le 10^{70}/(n^5\sqrt{n})$) \\[3pt]
+\texttt{K4UpperBound.lean} & 654 &
+\texttt{Qpair8}, \texttt{k4\_exact\_moment\_cancellation}, \texttt{k4\_pair\_approx}, \texttt{k4\_upper\_bound} ($r(n, 4) \le 10^{1780}/(n^7\sqrt{n})$) \\[3pt]
+\texttt{K5UpperBound.lean} & 1,289 &
+\texttt{k5\_pair\_approx}, \texttt{k5\_prony\_to\_moments}, \texttt{k5\_moments\_to\_upper\_bound}, \texttt{k5\_upper\_bound} ($r(n, 5) = O(n^{-19/2})$ at $u = 100/19$) \\[3pt]
+\texttt{UniversalLemmas.lean} & 250 &
+\texttt{vandermonde\_wall\_moments}, \texttt{leading\_coeff\_identity}, \texttt{automatic\_rational\_square}, \texttt{universal\_D2\_zero}, \texttt{universal\_U1\_limit}, \texttt{z\_center\_not\_root\_of\_unity}, \texttt{base\_k2\_moments} \\[3pt]
+\texttt{EllipticCurve.lean} & 1,321 &
+\texttt{formal\_group\_torsion\_free}, \texttt{e1\_k3\_infinite\_order} (zero-Mazur at $p = 137$), \texttt{universal\_D2\_dual\_coeffs}, \texttt{universal\_psi3\_derivative}, \texttt{kronecker\_dense\_mod\_one} \\[3pt]
+\texttt{SevenMomentSurface.lean} & 264 &
+\texttt{seven\_moment\_affine\_collapse}, \texttt{seven\_moment\_hankel\_det3}, \texttt{seven\_moment\_hankel\_det4}, \texttt{seven\_moment\_padic\_obstruction} ($42 \mid D$), \texttt{seven\_moment\_magic\_line\_factor}, \texttt{seven\_moment\_magic\_line\_disc} \\[3pt]
+\texttt{SumOfSquareRoots.lean} & 8 & Root aggregator module \\
+\midrule
+\textbf{Total library} & \textbf{5,200} & $37$ audited declarations (plus $39$ lines in \texttt{check\_axioms.lean}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Pure-Rust Certifier (\texttt{rust-certifier/})}
+
+To independently certify every univariate root separation, squarefreeness, real-component, and multivariate real-root claim outside Python/SymPy, we provide the standalone Rust crate \texttt{rust-certifier/} built strictly on published crates.io dependencies (\texttt{pandroots 0.31.0}, \texttt{pandrealpcs 0.31.0}, \texttt{pandsysroots 0.34.0}, and \texttt{num-rational 0.4}). Running \texttt{cargo test --release \&\& cargo run --release} executes in under $0.05\,$s and certifies all five targets summarized in Table~\ref{tab:rust-certs}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Independent pure-Rust certificates verified by \texttt{rust-certifier/} (\texttt{cargo test --release}).}
+\label{tab:rust-certs}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Target & Engine & Certified Result \\
+\midrule
+$E_1^{(3)}$ quartic $D_1(x)$ ($u = -4$) & \texttt{pandroots} + \texttt{pandrealpcs} &
+$4$ simple real roots $0 < r_1 \approx 0.03530 < \dots < r_4 \approx 5.92472$; $P_0$ on unbounded component ($63$-byte PCS cert) \\[3pt]
+Magic-line disc $\Delta(e_1)$ & \texttt{pandroots} + \texttt{pandrealpcs} &
+Degree $5$, $3$ real + $2$ complex, all $\text{mult} = 1$ $\implies$ squarefree $\implies$ genus $2$ ($100$-byte PCS cert) \\[3pt]
+$7$-moment $Q(y)$ ($v = 6/25$) & \texttt{pandroots} + \texttt{pandrealpcs} &
+$4$ distinct real roots, strict $(+3, -1)$ Lagrange signature ($62$-byte PCS cert) \\[3pt]
+$2$-pair + $2$-pure $7$D system ($A_2 = \frac{1}{4}$) & \texttt{pandsysroots 0.34.0} &
+Krawczyk radius $\rho = 1.874 \times 10^{-9}$, $\eta = 9.36 \times 10^{-10}$, $\delta = 2.18 \times 10^{-9}$ $\implies$ unique strictly real $(+3, -3)$ root, $M_7 \approx -0.03908 \neq 0$ \\[3pt]
+$E_1^{(3)}$ doubling + $24$-bit $k = 4$ & \texttt{num-rational} &
+Exact $2P_0 \in E_1(\QQ_{137})$; exact $u = -4/11$ conic-jump $k = 4$ moments $0 \dots 7$, sig $(+4, -2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{GareyGrahamJohnson1976}
+M.~R.~Garey, R.~L.~Graham, and D.~S.~Johnson,
+\emph{Some NP-complete geometric problems},
+in Proc.\ 8th Annual ACM Symposium on Theory of Computing (STOC), 1976, pp.~10--22.
+
+\bibitem{Mazur1977}
+B.~Mazur,
+\emph{Modular curves and the Eisenstein ideal},
+Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{47} (1977), 33--186.
+
+\bibitem{BFMS2000}
+C.~Burnikel, R.~Fleischer, K.~Mehlhorn, and S.~Schirra,
+\emph{A strong and easily computable separation bound for arithmetic expressions involving radicals},
+Algorithmica \textbf{27} (2000), no.~1, 87--99.
+
+\bibitem{QianWang2006}
+J.~Qian and C.~A.~Wang,
+\emph{How much precision is needed to compare two sums of square roots of integers?},
+Inform.\ Process.\ Lett.\ \textbf{100} (2006), no.~5, 194--198.
+
+\bibitem{QianWangISORA2006}
+J.~Qian and C.~A.~Wang,
+\emph{An optimal bound for sum of square roots of special type of integers},
+in Proc.\ 6th International Symposium on Operations Research and Its Applications (ISORA '06), Lecture Notes in Operations Research \textbf{6} (2006), 131--138.
+
+\bibitem{ABKM2009}
+E.~Allender, P.~B\"urgisser, J.~Kjeldgaard-Pedersen, and P.~B.~Miltersen,
+\emph{On the complexity of numerical analysis},
+SIAM J.\ Comput.\ \textbf{38} (2009), no.~5, 1987--2006.
+
+\bibitem{Cheng2010}
+Q.~Cheng, X.~Meng, C.~Sun, and J.~Chen,
+\emph{Bounding the sum of square roots via lattice reduction},
+Math.\ Comp.\ \textbf{79} (2010), no.~270, 1109--1122.
+
+\bibitem{ChengLi2011}
+Q.~Cheng and Y.-H.~Li,
+\emph{On the minimum gap between sums of square roots of small integers},
+Theoret.\ Comput.\ Sci.\ \textbf{412} (2011), no.~39, 5458--5465.
+
+\bibitem{TOPP33}
+E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke,
+\emph{The Open Problems Project, Problem 33: Sum of Square Roots},
+\url{https://topp.openproblem.net/p33}.
+
+\bibitem{EHS2024}
+F.~Eisenbrand, M.~Haeberle, and N.~Singer,
+\emph{An improved bound for the sum-of-square-roots problem via the Subspace Theorem},
+in Proc.\ 40th International Symposium on Computational Geometry (SoCG 2024), LIPIcs \textbf{293}, 2024.
+
+\end{thebibliography}
+
+\end{document}

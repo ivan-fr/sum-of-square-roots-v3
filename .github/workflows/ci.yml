@@ -1,0 +1,77 @@
+name: CI — Lean 4 Proofs, Pure-Rust Certifier, Symbolic Verification & Paper Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lean4-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache & build SumOfSquareRoots
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build SumOfSquareRoots
+      - name: Audit axioms & forbid sorry/native_decide/unsafe/opaque
+        working-directory: lean
+        run: |
+          ! grep -rnE "\b(sorry|admit|native_decide|axiom |unsafe |opaque )\b" SumOfSquareRoots/ SumOfSquareRoots.lean
+          lake env lean check_axioms.lean | tee axioms.log
+          ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
+
+  rust-certifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GMP/MPFR dev libraries for rug
+        run: sudo apt-get update && sudo apt-get install -y libgmp-dev libmpfr-dev m4
+      - name: Build and run pure-Rust certifier (pandroots, pandsysroots, pandrealpcs)
+        working-directory: rust-certifier
+        run: |
+          cargo test --release
+          cargo run --release
+
+  symbolic-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install SymPy & mpmath
+        run: pip install --no-cache-dir sympy mpmath
+      - name: Verify general-k symbolic lemmas, zero-Mazur p=137 doubling & 250-digit dipole chain
+        run: python3 scripts/verify_general_k.py
+      - name: Verify compact explicit k = 4 rational family (u = 5, matches K4UpperBound.lean)
+        run: python3 scripts/verify_k4_family.py
+      - name: Verify compact explicit k = 5 rational family (u = 100/19, matches K5UpperBound.lean)
+        run: python3 scripts/verify_k5_family.py
+      - name: Verify conic-jump 24-bit k = 4 (u = -4/11) and explicit exact rational k = 6 (u = 100/19)
+        run: python3 scripts/verify_k6_family.py
+      - name: Verify 7-moment k = 3 surface and 60-digit 2-pair+2-pure (+3, -3) curve
+        run: python3 scripts/verify_seven_moment_barrier.py
+
+  paper-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pure 7-bit ASCII LaTeX
+        run: |
+          python3 -c '
+          data = open("paper/sum_of_square_roots_v3.tex", "rb").read()
+          bad = [b for b in data if b >= 128]
+          assert not bad, f"Non-ASCII bytes found: {len(bad)}"
+          print("LaTeX is 100% pure 7-bit ASCII.")
+          '
+      - name: Install tectonic & compile PDF
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          ./tectonic paper/sum_of_square_roots_v3.tex
+          ls -lh paper/sum_of_square_roots_v3.pdf

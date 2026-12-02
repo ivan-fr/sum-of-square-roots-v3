@@ -1,0 +1,19 @@
+# Lean 4 build cache
+lean/.lake/
+lean/axioms.log
+
+# Rust build artifacts
+rust-certifier/target/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# OS / LaTeX intermediates
+.DS_Store
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
