@@ -48,7 +48,7 @@ For integers $n \ge 1$ and $k \ge 2$, let
 \[
 r(n, k) := \min \left\{ \left| \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \right| > 0 \;:\; a_i, b_j \in \{1, \dots, n\} \right\}
 \]
-denote the minimal non-zero separation between two sums of $k$ square roots of integers bounded by $n$. Bounding $r(n, k)$ is the central bottleneck of the \emph{Sum-of-Square-Roots Problem} (Open Problems Project, Problem~33), which asks whether deciding $\sum_{i=1}^k \sqrt{a_i} \le \sum_{j=1}^k \sqrt{b_j}$ lies in $\mathrm{P}$ or even in $\mathrm{NP}$. For two decades, the sharpest general-$k$ constructive upper bound has been $r(n, k) = O(n^{-2k + 3/2})$, established by Qian and Wang (\emph{Inform.\ Process.\ Lett.}, 2006) using linear radicands $A_i^2 N + u_i$ (while for $k = 2$, Qian and Wang noted separately that $r(n, 2) = \Theta(n^{-7/2})$).
+denote the minimal non-zero separation between two sums of $k$ square roots of integers bounded by $n$. Bounding $r(n, k)$ is the central bottleneck of the \emph{Sum-of-Square-Roots Problem} (Open Problems Project, Problem~33), which asks whether deciding $\sum_{i=1}^k \sqrt{a_i} \le \sum_{j=1}^k \sqrt{b_j}$ lies in $\mathrm{P}$ or even in $\mathrm{NP}$. For two decades, the sharpest general-$k$ constructive upper bound has been $r(n, k) = O(n^{-2k + 3/2})$, established by Qian and Wang (\emph{Inform.\ Process.\ Lett.}, 2006) using linear radicands $A_i^2 N + u_i$.
 
 We explain why linear radicands hit an insurmountable Vandermonde wall at $O(n^{-2k + 3/2})$, and bypass it via an even-symmetric quadratic radical ansatz combining $2k - 2$ pure terms $A_i^2 m^2 + q_i$ with a single conjugate pair $B^2 m^2 \pm r m + s$. In this Version~3 release, we substantially strengthen both our machine-checked foundations and our explicit constructions, organized into two completely transparent verification tiers:
 \begin{enumerate}
@@ -66,7 +66,7 @@ All $37$ audited Lean~4 declarations across $5{,}200$ library lines depend stric
 \[
 r(n, k) = O\!\left(n^{-2k + 1/2}\right),
 \]
-improving Qian and Wang's general-$k$ bound by a full factor of $n$, strictly improving the best previously known asymptotic exponent for every $k \ge 3$, and matching the birthday-paradox heuristic exponent $-2k + \frac{1}{2}$. The analytic convergence of real elliptic logarithms, Mazur's theorem for general $k \ge 4$ elliptic fibrations, and the inductive dipole-opening perturbation are proved on paper and are not formalized in Lean.
+improving Qian and Wang's general-$k$ linear-radicand bound by a full factor of $n$ for every $k \ge 2$ and matching the birthday-paradox heuristic exponent $-2k + \frac{1}{2}$. The analytic convergence of real elliptic logarithms, Mazur's theorem for general $k \ge 4$ elliptic fibrations, and the inductive dipole-opening perturbation are proved in full detail on paper (Sections~\ref{sec:zero-mazur}--\ref{sec:general-k}) and are not formalized in Lean.
 \end{enumerate}
 \end{abstract}
 
@@ -100,7 +100,7 @@ and the prevailing conjecture (see~\cite{TOPP33,QianWang2006,ChengLi2011}) asser
 \[
 r(n, k) = O\!\left(n^{-2k + 3/2}\right) \qquad (\forall k \ge 2),
 \]
-yielding $r(n, 2) = O(n^{-5/2})$ from their general construction, $r(n, 3) = O(n^{-9/2})$, $r(n, 4) = O(n^{-13/2})$, $r(n, 5) = O(n^{-17/2})$, and $r(n, 6) = O(n^{-21/2})$. For the special case $k = 2$, Qian and Wang~\cite{QianWang2006,QianWangISORA2006} noted separately that $r(n, 2) = \Theta(n^{-7/2})$; for every $k \ge 3$, however, the exponent $-2k + \frac{3}{2}$ has remained the sharpest known constructive upper bound.
+yielding $r(n, 2) = O(n^{-5/2})$, $r(n, 3) = O(n^{-9/2})$, $r(n, 4) = O(n^{-13/2})$, $r(n, 5) = O(n^{-17/2})$, and $r(n, 6) = O(n^{-21/2})$. For $k = 2$, exhaustive numerical tables (e.g., Marc Glisse, referenced in~\cite{TOPP33}) strongly suggested the tighter scaling $r(n, 2) = \Theta(n^{-7/2})$; our Theorem~\ref{thm:k2-bounds} establishes $r(n, 2) = \Theta(n^{-7/2})$ rigorously with sharp explicit constants in Lean~4.36.0, while our quadratic ansatz improves the Qian--Wang exponent by a full factor of $n$ for every $k \ge 2$ (verified explicitly and independently for all $2 \le k \le 6$, and proved on paper for all $k \ge 2$).
 \end{itemize}
 
 \subsection{Why Linear Radicands Hit a Wall at $O(n^{-2k + 3/2})$}
@@ -192,7 +192,7 @@ For every integer $k \ge 2$, there exist constants $C_k > 0$ and $N_k \ge 1$ suc
 \[
 r(n, k) \le C_k \, n^{-2k + 1/2}.
 \]
-In particular, $r(n, k) = O\!\left(n^{-2k + 1/2}\right)$ for every $k \ge 2$, improving Qian and Wang's general-$k$ construction~\cite{QianWang2006} by a factor of $n$ and strictly improving the best previously known asymptotic exponent for every $k \ge 3$.
+In particular, $r(n, k) = O\!\left(n^{-2k + 1/2}\right)$ for every $k \ge 2$, improving Qian and Wang's general-$k$ linear-radicand construction~\cite{QianWang2006} by a factor of $n$ for all $k \ge 2$.
 \end{theorem}
 
 In Version~3, we eliminate Mazur's Torsion Theorem completely from the base case $\mathcal{H}(3)$ by formalizing the elementary $p$-adic formal-group torsion-free theorem in Lean~4 (\texttt{EllipticCurve.lean}, Section~\ref{sec:zero-mazur}), together with the universal $\psi_3'(0)$ derivative and elementary Kronecker density on $\RR/\ZZ$. The convergence of real elliptic logarithms, Mazur's theorem for general $k \ge 4$ elliptic fibrations, and the inductive dipole-opening perturbation remain proved on paper in Sections~\ref{sec:prony}--\ref{sec:general-k}.
@@ -341,28 +341,129 @@ Hence for every sufficiently small rational $\varepsilon \neq 0$ with $D_1(-a + 
 \end{lemma}
 
 \begin{proof}
-Parts~(1) and~(2) follow from the exact algebraic identities formalized in \texttt{UniversalLemmas.lean} and \texttt{EllipticCurve.lean} together with injectivity of the real elliptic logarithm $\alpha(\varepsilon) : E_2(\varepsilon)(\RR)^\circ \xrightarrow{\sim} \RR/\ZZ$ (since $\min\{|p/q - 1/3| : 1 \le q \le 12,\, \gcd(p, q) = 1,\, q \neq 3\} = \frac{1}{33}$ and $q = 3$ is excluded by $\psi_3'(0) \neq 0$). Part~(3) follows by expanding $y = -\frac{n_1}{c_0}\varepsilon + y_2 \varepsilon^2$, verifying $1/\lambda' < r_1 < r_2$ for the roots of $(1 - \lambda') r^2 - r + 1 = 0$, and applying Lagrange interpolation in translated and untranslated coordinates.
+(1) Since $\langle Q \rangle_\mu = \langle t Q \rangle_\mu = 0$ and $Q(t) = (t + a) t A_{\mathrm{prev}}(t)$, the shifted moments $\sigma_j := \langle t^j (t + a) A_{\mathrm{prev}}(t) \rangle_\mu$ satisfy $\sigma_0 = c_0$, $\sigma_1 = \sigma_2 = 0$, $\sigma_3 = \delta_Q$, and $\sigma_4 = s_4 \delta_Q$. Substituting $\tau_j = \sigma_{j+1} - y \sigma_j$ into~\eqref{eq:disc-D} directly gives
+\[
+D_2(0, y) = c_0^2 \delta_Q^2 y^2 (y - s_4)^2 - 4 c_0 \delta_Q^3 y = c_0^2 \delta_Q^2 y \left(y (y - s_4)^2 - \frac{4 \delta_Q}{c_0}\right)
+\]
+(formalized in Lean~4 as \texttt{universal\_D2\_zero}). Whenever $\operatorname{sgn}(y) = -\operatorname{sgn}(\delta_Q / c_0)$, both $y(y - s_4)^2$ and $-4 \delta_Q / c_0$ share the same sign, so $D_2(0, y) > 0$ on the entire open half-line $\{y : \operatorname{sgn}(y) = -\operatorname{sgn}(\delta_Q / c_0)\}$, placing $y = 0$ on the unbounded real component containing $Q_\infty^\pm$. Moreover, if $E_2(0)$ is singular, its only possible double root occurs where $\frac{d}{dy}\big[y(y - s_4)^2 - 4\delta_Q/c_0\big] = (y - s_4)(3y - s_4) = 0$; since $y = s_4$ yields $-4\delta_Q / c_0 \neq 0$, the double root must be $y_0 = s_4 / 3$ (occurring iff $4\delta_Q / c_0 = \frac{4}{27} s_4^3$), where the quartic factors as $D_2(0, y) = c_0^2 \delta_Q^2 (y - \frac{1}{3} s_4)^2 y (y - \frac{4}{3} s_4)$. Notice that $y_0(y_0 - \frac{4}{3} s_4) = -\frac{1}{3} s_4^2 < 0$, so $y_0$ is strictly separated from the unbounded real component $\{y : y(y - \frac{4}{3} s_4) \ge 0\}$. Passing to $w = 1/(y - y_0)$ transforms the holomorphic differential on the unbounded component to $-dw / \sqrt{a + b w - s^2 w^2}$ (matching~\eqref{eq:circle-angle}), yielding continuous convergence of the real elliptic logarithm to $\frac{1}{2} \pm \frac{1}{\pi}\arcsin(\frac{1}{2}) = \pm \frac{1}{3} \pmod{1}$. Finally, the algebraic factorization
+\[
+\big(Z - c_0 \delta_Q y(y - s_4)\big)\big(Z + c_0 \delta_Q y(y - s_4)\big) = -4 c_0 \delta_Q^3 y
+\]
+gives $\operatorname{div}(y) = 2(0, 0) - Q_\infty^+ - Q_\infty^-$ and $\operatorname{div}(Z - c_0 \delta_Q y(y - s_4)) = (0, 0) + Q_\infty^+ - 2 Q_\infty^-$, whence
+\[
+\operatorname{div}\!\left(\frac{\big(Z - c_0 \delta_Q y(y - s_4)\big)^2}{y}\right) = 3\big(Q_\infty^+ - Q_\infty^-\big),
+\]
+proving that $[Q_\infty^- - Q_\infty^+]$ has exact order $3$ at $\varepsilon = 0$.
+
+(2) Exact symbolic expansion in dual numbers $\bmod\,\varepsilon^2$ (completely formalized in Lean~4 as \texttt{universal\_D2\_dual\_coeffs} and \texttt{universal\_psi3\_derivative}) yields $\psi_3(0) = 0$ and $\psi_3'(0) = 196608\, a \, \delta_Q^{10} \, n_1 \, c_0^5 \neq 0$. Note that $Q_\infty^+$ and $Q_\infty^-$ lie on the same unbounded real component $E_2(\varepsilon)(\RR)^\circ$, and whenever $E_2(\varepsilon)$ is smooth the real elliptic logarithm $\alpha(\varepsilon) : E_2(\varepsilon)(\RR)^\circ \xrightarrow{\sim} \RR/\ZZ$ is an \emph{injective} group isomorphism. Hence any rational torsion point of exact order $q \in \{1, \dots, 10, 12\}$ maps to a reduced fraction $p / q \in \RR/\ZZ$ with $\gcd(p, q) = 1$, which can equal $\pm \frac{1}{3} \pmod{1}$ \emph{only} when $q = 3$ (excluding $q = 6, 9, 12$ from landing on $\pm \frac{1}{3}$). Since $\lim_{\varepsilon \to 0} \alpha(\varepsilon) = \pm \frac{1}{3} \pmod{1}$ and
+\[
+\min\left\{\left|\frac{p}{q} - \frac{1}{3}\right| \;:\; 1 \le q \le 12,\; \gcd(p, q) = 1,\; q \neq 3\right\} = \frac{1}{33},
+\]
+every sufficiently small $\varepsilon \neq 0$ satisfies $0 < |\alpha(\varepsilon) - (\pm \frac{1}{3})| < \frac{1}{33}$ (with $q = 3$ strictly ruled out by $\psi_3(\varepsilon) = \psi_3'(0)\varepsilon + O(\varepsilon^2) \neq 0$). If $E_2(\varepsilon)$ is smooth, Mazur's Torsion Theorem~\cite{Mazur1977} implies $[Q_\infty^- - Q_\infty^+]$ has infinite order and Kronecker density (\texttt{kronecker\_dense\_mod\_one}) makes $E_2(\varepsilon)(\QQ)$ topologically dense in $E_2(\varepsilon)(\RR)^\circ$. If $E_2(\varepsilon)$ is singular for small $\varepsilon$, observe that at $\varepsilon = 0$ both finite endpoints of the unbounded real component are simple roots ($D_2'(0, 0) = -4 c_0 \delta_Q^3 \neq 0$, and any double root $y_0 = s_4 / 3$ lies strictly outside the unbounded component); thus for small $\varepsilon$, $D_2(\varepsilon, y)$ has at least two simple real roots and therefore at most one double root $y_*$. Being the unique multiple root of a polynomial over $\QQ$, $y_*$ is $\operatorname{Gal}(\overline{\QQ}/\QQ)$-invariant and hence rational, so stereographic projection from $Q_\infty^+$ parameterizes $E_2(\varepsilon)$ over $\QQ$, again giving density on the entire real locus.
+
+(3) Setting $y = -\frac{n_1}{c_0} \varepsilon + y_2 \varepsilon^2$, direct expansion gives $\tau_1 = a n_1 \varepsilon + O(\varepsilon^2)$, $\tau_2 = \delta_Q + O(\varepsilon)$,
+\[
+D_2(\varepsilon, y) = a^2 \delta_Q^2 n_1^2 (4\lambda' - 3)\varepsilon^2 + O(\varepsilon^3), \qquad
+\Delta_2(\varepsilon, y) = a^2 n_1^2 (1 - \lambda')\varepsilon^2 + O(\varepsilon^3),
+\]
+and $y_{\mathrm{pole}}(\varepsilon) - y_{\mathrm{root}}(\varepsilon) = -\frac{a^2 n_1^2}{4 \delta_Q c_0}\varepsilon^2 + O(\varepsilon^3)$, whose sign matches $-\operatorname{sgn}(\delta_Q / c_0)$, placing the open dipole interval $I_{\mathrm{dip}}(\varepsilon)$ strictly inside the unbounded real component. For every $\lambda' \in (\frac{3}{4}, 1)$, the rescaled new nodes $r_1 < r_2$ are the positive roots of $(1 - \lambda')r^2 - r + 1 = 0$. Evaluating this quadratic at $r = 1/\lambda'$ yields $(1 - \lambda')^2 / (\lambda')^2 > 0$, while its vertex $\frac{1}{2(1 - \lambda')} > \frac{1}{\lambda'}$ (since $\lambda' > \frac{2}{3}$); hence $1/\lambda' < r_1 < r_2$ and $1 - r_2 \lambda' < 1 - r_1 \lambda' < 0$. By Lagrange interpolation, the two new weights satisfy
+\[
+w_{L+1} \sim \frac{\delta_Q (1 - r_2 \lambda') / R'}{-(r_1 R')^L (r_2 - r_1) R'}, \qquad
+w_{L+2} \sim \frac{\delta_Q (1 - r_1 \lambda') / R'}{+(r_2 R')^L (r_2 - r_1) R'},
+\]
+whose numerators share the same sign ($-\operatorname{sgn}(\delta_Q)$) while their denominators have strictly opposite signs, giving exact signature $(+1, -1)$. Meanwhile, for every $1 \le i \le L$, the old weights satisfy $w_i' = w_i + O(\varepsilon)$, preserving all $L$ original signs for small $\varepsilon$. For non-degeneracy, letting $A_{\mathrm{new}}(t) = A_{\mathrm{prev}}(t)(t + a - \varepsilon)(t - y)$ and $Q_{\mathrm{new}}(t) = A_{\mathrm{new}}(t)(t - t_{L+1})(t - t_{L+2})$, we have
+\[
+\langle t^2 Q_{\mathrm{new}} \rangle_\mu = \tau_4 - (t_{L+1} + t_{L+2})\tau_3 + t_{L+1} t_{L+2} \tau_2 \sim r_1 r_2 (R')^2 \delta_Q \neq 0
+\]
+for sufficiently small $\varepsilon$ with $\lambda'$ in any compact subinterval of $(\frac{3}{4}, 1)$.
+
+Finally, returning from translated coordinates to the original coordinates by adding the fixed translation $h = t_L$ yields $\widehat{\tau}_0 = \tau_0$, $\widehat{\tau}_1 = \tau_1 + h \tau_0$, and $\widehat{\tau}_2 = \tau_2 + 2 h \tau_1 + h^2 \tau_0$, hence $\widehat{R} = \widehat{\tau}_2 / \widehat{\tau}_1 = R' + O(1)$ and $\widehat{\lambda} = \widehat{\tau}_0 \widehat{\tau}_2 / \widehat{\tau}_1^2 = \lambda' + O(1/R')$. Choosing the translated $\lambda'$ in a slightly smaller open subinterval whose closure lies inside $J$ and taking $\varepsilon$ sufficiently small guarantees $\widehat{\lambda} \in J$ and $\widehat{R} > M'$ in the original coordinates.
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:general-k}: $r(n, k) = O(n^{-2k + 1/2})$ for All $k \ge 2$}
 \label{sec:general-k}
 
-Fix $u = -4$. For $k = 2$, $(t_1, t_2) = (0, 6)$ with $(w_1, w_2) = (\frac{4}{3}, \frac{2}{3})$ satisfies Lemma~\ref{lem:moment-reduction} (\texttt{base\_k2\_moments}). For $m \ge 3$, define the induction hypothesis $\mathcal{H}(m)$ with fixed open interval $J \ni \lambda_0 = \frac{21}{25}$ ($\overline{J} \subset (\frac{3}{4}, 1)$): there exists $B_m > 0$ such that for every $M > 0$, there exist $L = 2m - 2$ distinct rationals $t_1, \dots, t_L \in \QQ$ satisfying Lemma~\ref{lem:moment-reduction} for $k = m, u = -4$ such that $\nu_j := \langle t^j \prod_{i=1}^{L-2}(t - t_i) \rangle_\mu$ satisfy (a) $\delta := \nu_2 \neq 0$, $|\nu_j / \delta| \le B_m$ ($j = 3, 4, 5$), and (b) $\nu_1 = \delta / R$, $\nu_0 = \lambda \delta / R^2$ with $R > M$ and $\lambda \in J$.
+Fix $u = -4$ throughout this section. For $k = 2$, $(t_1, t_2) = (0, 6)$ with weights $(w_1, w_2) = (\frac{4}{3}, \frac{2}{3})$ satisfies conditions~(1)--(3) of Lemma~\ref{lem:moment-reduction} (matching $\mu_0 = 2, \mu_1 = 4, \mu_2 = 24, \mu_3 = 144$, with $\sum w_i t_i^4 = 864 \neq \frac{4256}{5} = \mu_4$; verified in Lean~4 as \texttt{base\_k2\_moments}). To establish Theorem~\ref{thm:general-k} for all $k \ge 3$, we prove by induction on $m \ge 3$ the following quantitative statement.
 
-\paragraph{Base case $\mathcal{H}(3)$ (zero Mazur on $E_1^{(3)}$).}
-Perturbing $t_1 = 0 \to \varepsilon$ on $(0, 6)$ defines $E_1^{(3)} : Y^2 = \frac{4096}{25}(225 \varepsilon^4 - 2680 \varepsilon^3 + 8104 \varepsilon^2 - 736 \varepsilon + 16)$. Our pure-Rust certifier (\texttt{pandroots 0.31.0} + \texttt{pandrealpcs 0.31.0}, Section~\ref{sec:rust-cert}) proves that $D_1(\varepsilon)$ has four simple real branch points $0 < r_1 \approx 0.03530 < r_2 \approx 0.05769 < r_3 \approx 5.89340 < r_4 \approx 5.92472$, so $P_0^\pm = (0, \pm \frac{256}{5})$ lie strictly on the unbounded real component $(-\infty, r_1] \cup [r_4, +\infty)$. By Corollary~\ref{cor:e1-k3-inf} (proved purely in Lean~4 at $p = 137$, without Mazur's Theorem), $[P_0^+ - P_0^-]$ has infinite order; by Kronecker density (\texttt{kronecker\_dense\_mod\_one}), $E_1^{(3)}(\QQ)$ is dense near $\varepsilon = 0$. Applying Lemma~\ref{lem:universal-dipole}(2)--(3) to a sufficiently small rational $\varepsilon > 0$ yields $\mathcal{H}(3)$.
+\begin{definition}[Induction Hypothesis $\mathcal{H}(m)$, $m \ge 3$]
+Fix an open interval $J$ centered at $\lambda_0 = \frac{21}{25}$, with $\overline{J} \subset (\frac{3}{4}, 1)$, chosen sufficiently small as specified in Step~3 below. There exists a constant $B_m > 0$ such that for every threshold $M > 0$, there exist $L = 2m - 2$ distinct rational numbers $t_1, \dots, t_L \in \QQ$ satisfying conditions~(1)--(3) of Lemma~\ref{lem:moment-reduction} for $k = m$ and $u = -4$, such that letting $A_{\mathrm{prev}}(t) := \prod_{i=1}^{L-2} (t - t_i)$ and $\nu_j := \langle t^j A_{\mathrm{prev}}(t) \rangle_\mu$:
+\begin{enumerate}
+\item[(a)] $\delta := \nu_2 \neq 0$ and $|\nu_j / \delta| \le B_m$ for $j = 3, 4, 5$;
+\item[(b)] $\nu_1 = \delta / R$ and $\nu_0 = \lambda \delta / R^2$ with $R > M$ and $\lambda \in J$.
+\end{enumerate}
+\end{definition}
 
-\paragraph{Inductive step $\mathcal{H}(m) \implies \mathcal{H}(m + 1)$ ($m \ge 3$).}
-Setting $e := 1/R$ and $x = \xi R$, direct substitution yields the universal $m$-independent, $B_m$-independent limit (\texttt{universal\_U1\_limit}):
+Note that at the center $\lambda_0 = \frac{21}{25} = 0.84$, the final two nodes satisfy $t_{L-1} = r_1 R + O(1)$ and $t_L = r_2 R + O(1)$ with $r_1 = \frac{5}{4}$ and $r_2 = 5$.
+
+\subsection{Base Case $\mathcal{H}(3)$ (Zero Mazur on $E_1^{(3)}$)}
+
+Start from the fixed $k = 2$ solution $(t_1, t_2) = (0, 6)$ with $w_1 = \frac{4}{3}$, $w_2 = \frac{2}{3}$, and $\delta_Q = \mu_4 - 6\mu_3 = -\frac{64}{5} \neq 0$. Perturbing $t_1 = 0 \to \varepsilon$ defines the smooth genus-$1$ quartic curve
+\[
+E_1^{(3)} \;:\; Y^2 = D_1(\varepsilon) = \frac{4096}{25}\left(225 \varepsilon^4 - 2680 \varepsilon^3 + 8104 \varepsilon^2 - 736 \varepsilon + 16\right).
+\]
+Our pure-Rust certifier (\texttt{pandroots 0.31.0} + \texttt{pandrealpcs 0.31.0}, Section~\ref{sec:rust-cert}) certifies that $D_1(\varepsilon)$ has four simple real branch points $0 < r_1 \approx 0.03530 < r_2 \approx 0.05769 < r_3 \approx 5.89340 < r_4 \approx 5.92472$, so $P_0^\pm = (0, \pm \frac{256}{5}) \in E_1^{(3)}(\QQ)$ lie strictly on the unbounded real component $(-\infty, r_1] \cup [r_4, +\infty)$. By Corollary~\ref{cor:e1-k3-inf} (proved purely in Lean~4 via the $p = 137$ formal-group kernel, without Mazur's Torsion Theorem), $[P_0^+ - P_0^-]$ has infinite order in $E_1^{(3)}(\QQ)$, so by Kronecker density (\texttt{kronecker\_dense\_mod\_one}), rational points $\varepsilon \in E_1^{(3)}(\QQ)$ are dense near $\varepsilon = 0$.
+
+Now let $M > 0$ be given. Since $(t_1, t_2) = (0, 6)$ is fixed, Lemma~\ref{lem:universal-dipole}(2)--(3) applies directly: pick a sufficiently small rational $\varepsilon > 0$ with $D_1(\varepsilon) = \square$ so that $E_2^{(3)}(\varepsilon)(\QQ)$ is dense in $I_{\mathrm{dip}}(\varepsilon)$, $R' = \frac{4}{15\varepsilon} + O(1) > M$, and the perturbed old weights stay strictly positive ($w_1' = \frac{4}{3} + O(\varepsilon) > 0$, $w_2' = \frac{2}{3} + O(\varepsilon) > 0$). Choosing a rational $y \in E_2^{(3)}(\varepsilon)(\QQ) \cap I_{\mathrm{dip}}(\varepsilon)$ where $\widehat{\lambda} \in J$ yields four distinct rational nodes $(\varepsilon, y, t_3, t_4)$ with signature $(+3, -1)$, $\widehat{R} > M$, and $|\tau_j / \tau_2| \le B_3$ uniformly as $\varepsilon \to 0^+$ (since $\tau_j \to \langle t^j t(t - 6) \rangle_\mu$ and $\tau_2 \to -\frac{64}{5}$). This proves $\mathcal{H}(3)$.
+
+\subsection{Inductive Step $\mathcal{H}(m) \implies \mathcal{H}(m + 1)$ ($m \ge 3$)}
+
+Assume $\mathcal{H}(m)$ holds with constant $B_m > 0$. We first show that for a \emph{single} sufficiently large scale $R > M_1(B_m)$, the first quartic curve $E_1$ has dense rational points near $t_{L-1}$, and then hold that $m$-solution \emph{completely fixed} while applying Lemma~\ref{lem:universal-dipole} to achieve any desired threshold $M' > 0$.
+
+\paragraph{Step 1: Universal $R \to \infty$ scaling limit for $E_1$.}
+For any $m$-solution from $\mathcal{H}(m)$, set $e := 1/R$ and rescale $x = \xi R$. Substituting $\nu_0 = \lambda \delta e^2$, $\nu_1 = \delta e$, $\nu_2 = \delta$, and $|\nu_j / \delta| \le B_m$ ($j = 3, 4, 5$) into $D_1(x) = D(A_{\mathrm{prev}}(t)(t - x))$ yields an exact $m$-independent, $B_m$-independent leading asymptotic as $e \to 0$ (formalized in Lean~4 as \texttt{universal\_U1\_limit}):
 \begin{equation}
 \label{eq:U1}
-\frac{e^2 D_1(\xi R)}{\delta^4} = \xi^2 \Big((4\lambda - 3)\xi^2 + 2\xi - 3\Big) + e\, g_e(\xi).
+\frac{e^2 D_1(\xi R)}{\delta^4} = \xi^2 \Big((4\lambda - 3)\xi^2 + 2\xi - 3\Big) + e\, g_e(\xi),
 \end{equation}
-Inverting $w = 1/\xi$ maps the unbounded component onto $[w_-(e), w_+(e)]$ bounded away from $\xi = 0$, where dominated convergence sends the real elliptic logarithm of $[P_0^+ - P_0^-]$ uniformly to the circle angle of $z(\lambda) = 2 v(\lambda)^2 - 1 + 2 i v(\lambda)\sqrt{1 - v(\lambda)^2}$ with $v(\lambda) = (1 + 3\sqrt{4\lambda - 3}) / \sqrt{48\lambda - 32}$. At the center $\lambda_0 = \frac{21}{25}$,
+where $g_e(\xi)$ is a polynomial of degree at most $4$ in $\xi$ whose coefficients are bounded uniformly in terms of $B_m$ and $\overline{J}$. The unperturbed nodes $t_{L-1}, t_L$ are the roots of $(1 - \lambda)(e t)^2 - (1 + O(e))(e t) + (1 + O(e)) = 0$, whose discriminant $(4\lambda - 3) + O(e)$ is bounded strictly away from $0$ uniformly on $\overline{J}$; hence $e t_{L-1} = r_1(\lambda) + O(e)$ uniformly on $\overline{J}$ as $e \to 0^+$. At $\xi = r_1(\lambda)$, $(4\lambda - 3)r_1^2 + 2 r_1 - 3 = (r_1 - 1)^2 > 0$, so $P_0^\pm = (t_{L-1}, \pm c_0 \delta_Q) \in E_1(\QQ)$ (guaranteed rational by Lemma~\ref{lem:leading-coeff}(2)) lie strictly inside the unbounded real component $(-\infty, r_-] \cup [r_+, +\infty)$ of $E_1(\RR)$.
+
+\paragraph{Step 2: Convergence of real elliptic logarithms to $S^1$ nodal angles.}
+For any real quartic family $f_e(\xi) = \xi^2(a \xi^2 + b \xi - s^2) + e\, g_e(\xi)$ with $a > 0$, $s > 0$, and $g_e(\xi)$ a polynomial of degree at most $4$ with uniformly bounded coefficients, the inversion $w = 1/\xi$ maps the unbounded real component onto a compact interval $[w_-(e), w_+(e)]$ strictly bounded away from the two merging roots $w = O(1/e)$ near $\xi = 0$, transforming the holomorphic differential into
 \[
-z(\lambda_0) = \frac{23 + 7 i \sqrt{3}}{26}, \qquad |z|^2 = 1, \qquad z + z^{-1} = \frac{23}{13} \notin \ZZ,
+\frac{d\xi}{\sqrt{f_e(\xi)}} = -\frac{dw}{\sqrt{a + b w - s^2 w^2 + e\, w^4 g_e(1/w)}},
 \]
-so $z^n \neq 1$ for all $n \ge 1$ (\texttt{z\_center\_norm\_sq}, \texttt{z\_center\_not\_root\_of\_unity} in Lean~4), giving $d_0 := \min_{1 \le j \le 12} |z(\lambda_0)^j - 1| = 0.457564\dots > 0$. Fixing $J \ni \lambda_0$ so $|z(\lambda)^j - 1| \ge d_0 / 2$ on $\overline{J}$ ($1 \le j \le 12$) gives $M_1(B_m) > 0$ such that any $m$-solution with $R > M_1$ has dense rational points on $E_1(\RR)^\circ$ (by Mazur's Torsion Theorem + Kronecker density if smooth, or stereographic projection if singular). Fixing one such $m$-solution defines $B_{m+1} := 1 + \max_{j \in \{3, 4, 5\}} |\langle t^j Q \rangle_\mu / \delta_Q|$; then for any threshold $M' > 0$, choosing small rational $\varepsilon$ near $t_{L-1}$ and applying Lemma~\ref{lem:universal-dipole}(2)--(3) establishes $\mathcal{H}(m + 1)$ and proves Theorem~\ref{thm:general-k}. \qed
+where $w^4 g_e(1/w)$ is again a polynomial of degree at most $4$ in $w$ with uniformly bounded coefficients on $[w_-(e), w_+(e)]$ (including across $w = 0$). The two endpoints in the $w$-coordinate are simple roots converging uniformly to those of $a + b w - s^2 w^2$. Factoring the transformed polynomial as $(w - w_-(e))(w_+(e) - w) h_e(w)$ on this interval gives $h_e \to s^2$ uniformly (by uniform convergence of the polynomial coefficients and of the simple roots). Substituting $w = w_-(e) + (w_+(e) - w_-(e))\sin^2\theta$ removes the endpoint singularities identically:
+\[
+\frac{dw}{\sqrt{(w - w_-(e))(w_+(e) - w) h_e(w)}} = \frac{2\, d\theta}{\sqrt{h_e(w(\theta))}}.
+\]
+By dominated convergence in this fixed integration coordinate $\theta \in [0, \pi/2]$, as $e \to 0^+$ the real period satisfies $\Omega_e \to \frac{2\pi}{s}$ and the real elliptic logarithm $\alpha_e(P) \in \RR/\ZZ$ of any point $P$ bounded away from $\xi = 0$ converges uniformly to the exact circle angle
+\begin{equation}
+\label{eq:circle-angle}
+\alpha_0(P) = \frac{1}{2\pi}\left[\arcsin\!\left(\frac{2 s^2 w(P) - b}{\sqrt{b^2 + 4 a s^2}}\right) - \arcsin\!\left(\frac{2 s^2 w(O) - b}{\sqrt{b^2 + 4 a s^2}}\right)\right] \pmod{1}.
+\end{equation}
+
+\paragraph{Step 3: Density of rational points on $E_1$ for one fixed large $R$.}
+Apply Step~2 to~\eqref{eq:U1} ($a = 4\lambda - 3 > 0$, $b = 2$, $s = \sqrt{3}$). Integrating on both sheets of the limiting conic using $w(P_0^\pm) = 1/r_1(\lambda) = (1 + \sqrt{4\lambda - 3})/2$ yields, up to conjugation, the limiting unit complex number of $[P_0^+ - P_0^-]$:
+\[
+z(\lambda) = 2 v(\lambda)^2 - 1 + 2 i v(\lambda)\sqrt{1 - v(\lambda)^2}, \qquad
+v(\lambda) = \frac{1 + 3\sqrt{4\lambda - 3}}{\sqrt{48\lambda - 32}}.
+\]
+At the center $\lambda_0 = \frac{21}{25}$ ($r_1 = \frac{5}{4}$, $w(P_0^\pm) = \frac{4}{5}$), this gives
+\[
+z(\lambda_0) = \frac{23 + 7 i \sqrt{3}}{26}, \qquad |z(\lambda_0)|^2 = 1, \qquad z(\lambda_0) + z(\lambda_0)^{-1} = \frac{23}{13} \notin \ZZ,
+\]
+so $z(\lambda_0)^n \neq 1$ for every integer $n \ge 1$ (\texttt{z\_center\_norm\_sq} and \texttt{z\_center\_not\_root\_of\_unity} in Lean~4). In particular, $d_0 := \min_{1 \le j \le 12} |z(\lambda_0)^j - 1| = 0.457564\dots > 0$ unconditionally. By continuity, fix the open interval $J \ni \lambda_0$ so small that $|z(\lambda)^j - 1| \ge d_0 / 2$ for every $\lambda \in \overline{J}$ and $1 \le j \le 12$. Because $e t_{L-1} = r_1(\lambda) + O(e)$ and the simple-root integration of Step~2 are uniform on $\overline{J}$, there exists $M_1 = M_1(B_m) > 0$ such that for any $m$-solution from $\mathcal{H}(m)$ with $R > M_1$, either:
+\begin{itemize}
+\item $E_1$ is a smooth elliptic curve, in which case $[P_0^+ - P_0^-]$ has order $> 12$ and therefore \emph{infinite order} by Mazur's Torsion Theorem~\cite{Mazur1977}, so $E_1(\QQ)$ is dense in $E_1(\RR)^\circ$ by Kronecker density (\texttt{kronecker\_dense\_mod\_one}); or
+\item $E_1$ has a double root near $\xi = 0$ (necessarily rational since the other two roots $r_\pm$ are simple), in which case stereographic projection from $P_0^+$ makes $E_1(\QQ)$ dense in the entire real locus.
+\end{itemize}
+
+\paragraph{Step 4: Closing the induction with a fixed $m$-solution.}
+Invoke $\mathcal{H}(m)$ \emph{once} with threshold $M_1(B_m)$ to fix a single valid $m$-solution $(t_1, \dots, t_L)$ with non-zero weights $(w_1, \dots, w_L)$, nodal polynomial $Q(t)$, and $\delta_Q = \langle t^2 Q(t) \rangle_\mu \neq 0$. Define
+\[
+B_{m+1} := 1 + \max_{j \in \{3, 4, 5\}} \left|\frac{\langle t^j Q(t) \rangle_\mu}{\delta_Q}\right|,
+\]
+which depends only on this fixed $m$-solution (and is completely independent of any future threshold $M'$).
+
+Now let an arbitrary threshold $M' > 0$ be given. By Step~3, rational points $x = t_{L-1} + \varepsilon \in E_1(\QQ)$ are dense on both sides of $t_{L-1}$. Applying Lemma~\ref{lem:universal-dipole}(2)--(3) to the fixed $m$-solution $(t_1, \dots, t_L)$, choose a sufficiently small rational $\varepsilon$ of sign $\operatorname{sgn}(\delta_Q / (a n_1))$ with $D_1(t_{L-1} + \varepsilon) = \square$ such that:
+\begin{enumerate}
+\item[(i)] $E_2(\varepsilon)(\QQ)$ is dense in $I_{\mathrm{dip}}(\varepsilon)$;
+\item[(ii)] $\widehat{R} = \frac{\delta_Q}{a n_1 \varepsilon} + O(1) > M'$;
+\item[(iii)] all $L$ perturbed old weights satisfy $|w_i' - w_i| < \frac{1}{2}|w_i|$ (preserving all $L$ signs);
+\item[(iv)] for every $y \in I_{\mathrm{dip}}(\varepsilon)$ (note $y = t_L + O(\varepsilon)$), the shifted moments satisfy $|\tau_j / \tau_2| = |\langle t^j Q(t) \rangle_\mu / \delta_Q| + O(\varepsilon) \le B_{m+1}$ for $j = 3, 4, 5$;
+\item[(v)] all $L + 2$ nodes $(t_1, \dots, t_{L-2}, t_{L-1} + \varepsilon, y, t_{L+1}, t_{L+2})$ remain pairwise distinct (since $t_1, \dots, t_L$ are pairwise distinct, $t_{L-1} + \varepsilon \to t_{L-1}$, $y \to t_L$, and $|t_{L+1}|, |t_{L+2}| = \Theta(R') \to \infty$ with $t_{L+2} / t_{L+1} \to r_2 / r_1 > 1$).
+\end{enumerate}
+Picking a rational $y \in E_2(\varepsilon)(\QQ) \cap I_{\mathrm{dip}}(\varepsilon)$ in the non-empty open subinterval where $\widehat{\lambda} \in J$ produces $L + 2 = 2m$ distinct rational nodes satisfying conditions~(1)--(3) of Lemma~\ref{lem:moment-reduction} with signature $(+(m+1), -(m-1))$, scale $\widehat{R} > M'$, and $|\tau_j / \tau_2| \le B_{m+1}$. This establishes $\mathcal{H}(m + 1)$ and completes the proof of Theorem~\ref{thm:general-k}. \qed
 
 \paragraph{250-digit real-geometry check.}
 Part~2 of \texttt{scripts/verify\_general\_k.py} executes the \emph{real} dipole-opening chain at $250$-digit precision for $k = 2 \dots 8$ (Table~\ref{tab:inductive}), verifying real dipole geometry, $(R, \lambda)$-scaling, and signature preservation $(+k, -(k-2))$ (testing real geometry only; exact $\QQ$-realizability is established explicitly for $k = 2, 3, 4, 5, 6$ in Section~\ref{sec:explicit} and proved theoretically for all $k$ by Theorem~\ref{thm:general-k}).
@@ -432,12 +533,12 @@ Instantiating the theorem on \texttt{k5\_t} requires only iterated moment shifti
 
 Dropping the $951$-bit node $t_4$ and one $1113$-bit node from the $k = 5$ family of Table~\ref{tab:k5-family} leaves a $6$-node prefix on which $D_1$ admits both dropped nodes as exact rational points by Lemma~\ref{lem:leading-coeff}(2). One chord/Fermat step on $E_1$ followed by one Fermat step from infinity on $E_2$ produces ten distinct rational nodes of bit-length $\le 60{,}502$ with exact signature $(+6, -4)$, exact Prony vanishing $\langle Q \rangle_\mu = \langle X Q \rangle_\mu = 0$ (all $12$ moments $0 \dots 11$ identically zero), and $12$th-moment residual $-\langle X^2 Q \rangle_\mu \approx +30.7698 \neq 0$ (\texttt{scripts/verify\_k6\_family.py}). By Lemma~\ref{lem:moment-reduction}, this establishes Proposition~\ref{prop:k6-explicit} directly in exact rational arithmetic.
 
-\section{Sharp Effective Lower Bounds and Exhaustive Search Records}
+\section{Sharp Effective Lower Bounds and Small-Scale Exhaustive Verification}
 \label{sec:lower-bounds}
 
 For $k = 2$, the integer norm $M := ((a_1 + a_2 - b_1 - b_2)^2 - 4 a_1 a_2 - 4 b_1 b_2)^2 - 64 a_1 a_2 b_1 b_2 \in \ZZ$ factors over the four conjugate signs of $\sqrt{a_1} \pm \sqrt{a_2} \pm \sqrt{b_1} \pm \sqrt{b_2}$. Optimizing the normalized conjugate product $\Phi$ over $(u_1, u_2, v_1, v_2) \in (0, 1]^4$ gives the exact continuous maximum $\Phi \le \frac{27}{8}$ at $S = \frac{3}{2}$ ($u = (1, \frac{1}{2})$, $v = (\frac{3}{4}, \frac{3}{4})$) and the unconditional bound $\Phi \le 4$ for every $n \ge 2$, proving Theorem~\ref{thm:k2-bounds}(a) in \texttt{K2Bounds.lean}.
 
-Exhaustive exact search up to $N = 4000$ ($k = 2$) and $N = 350$ ($k = 3$) finds tightest records $(446, 1152)$ vs.\ $(514, 1049)$ ($\Delta = 1.5405 \times 10^{-11}$, $\Delta n^{7/2} = 0.799$, within $2.7\times$ of $\frac{8}{27}$) and $(85, 110, 214)$ vs.\ $(90, 99, 222)$ ($\Delta = 4.810 \times 10^{-13}$, $-\log\Delta / \log n = 5.250$, $\Delta n^{11/2} = 3.865$).
+As a small-scale empirical sanity check against our asymptotic floor $\frac{8}{27} n^{-7/2}$ (we note that much larger $k = 2$ enumerations exist in the literature, notably Marc Glisse's table up to $n = 312\,563$ referenced on Open Problems Project Problem~33~\cite{TOPP33}), exhaustive exact search up to $N = 4000$ ($k = 2$) and $N = 350$ ($k = 3$) finds tightest local instances $(446, 1152)$ vs.\ $(514, 1049)$ ($\Delta = 1.5405 \times 10^{-11}$, $\Delta n^{7/2} = 0.799$, within $2.7\times$ of $\frac{8}{27}$) and $(85, 110, 214)$ vs.\ $(90, 99, 222)$ ($\Delta = 4.810 \times 10^{-13}$, $-\log\Delta / \log n = 5.250$, $\Delta n^{11/2} = 3.865$).
 
 \section{The 7-Moment $k = 3$ Diophantine Surface ($O(n^{-13/2})$) and a New Real 2-Pair Curve}
 \label{sec:seven-moment}
