@@ -40,7 +40,7 @@ This repository contains the Version 3 manuscript, expanded Lean 4.36.0 formaliz
   - `SumOfSquareRoots/K3UpperBound.lean` (408 lines): explicit $k = 3$ global upper bound.
   - `SumOfSquareRoots/K4UpperBound.lean` (654 lines): compact explicit $k = 4$ global upper bound.
   - `SumOfSquareRoots/K5UpperBound.lean` (1,289 lines): compact explicit $k = 5$ global upper bound ($u = 100/19$).
-  - `SumOfSquareRoots/UniversalLemmas.lean` (250 lines): Vandermonde wall, leading-coeff identity, automatic rational square, universal $U_1(\xi)$, unconditional non-torsion of $z = (23 + 7i\sqrt{3})/26$.
+  - `SumOfSquareRoots/UniversalLemmas.lean` (250 lines): Lean 4 formalization of the Qian–Wang (ISORA 2006, Thm. 4) Vandermonde wall for linear radicands, leading-coeff identity, automatic rational square, universal $U_1(\xi)$, unconditional non-torsion of $z = (23 + 7i\sqrt{3})/26$.
   - `SumOfSquareRoots/EllipticCurve.lean` (1,321 lines): $p$-adic formal-group torsion-free theorem, zero-Mazur `e1_k3_infinite_order` at $p = 137$, universal $\psi_3'(0)$, Kronecker density on $\mathbb{R}/\mathbb{Z}$.
   - `SumOfSquareRoots/SevenMomentSurface.lean` (264 lines): affine collapse, Hankel determinants, $42 \mid D$, magic-line factorization & degree-5 discriminant.
   - `check_axioms.lean` (39 lines): Axiom audit of all 37 declarations.

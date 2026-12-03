@@ -50,7 +50,7 @@ r(n, k) := \min \left\{ \left| \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}
 \]
 denote the minimal non-zero separation between two sums of $k$ square roots of integers bounded by $n$. Bounding $r(n, k)$ is the central bottleneck of the \emph{Sum-of-Square-Roots Problem} (Open Problems Project, Problem~33), which asks whether deciding $\sum_{i=1}^k \sqrt{a_i} \le \sum_{j=1}^k \sqrt{b_j}$ lies in $\mathrm{P}$ or even in $\mathrm{NP}$. For two decades, the sharpest general-$k$ constructive upper bound has been $r(n, k) = O(n^{-2k + 3/2})$, established by Qian and Wang (\emph{Inform.\ Process.\ Lett.}, 2006) using linear radicands $A_i^2 N + u_i$.
 
-We explain why linear radicands hit an insurmountable Vandermonde wall at $O(n^{-2k + 3/2})$, and bypass it via an even-symmetric quadratic radical ansatz combining $2k - 2$ pure terms $A_i^2 m^2 + q_i$ with a single conjugate pair $B^2 m^2 \pm r m + s$. In this Version~3 release, we substantially strengthen both our machine-checked foundations and our explicit constructions, organized into two completely transparent verification tiers:
+As Qian and Wang themselves showed via a Vandermonde determinant argument (\emph{ISORA '06}, Theorem~4), linear radicands hit an insurmountable wall at $O(n^{-2k + 3/2})$; we formalize this barrier in Lean~4 and bypass it via an even-symmetric quadratic radical ansatz combining $2k - 2$ pure terms $A_i^2 m^2 + q_i$ with a single conjugate pair $B^2 m^2 \pm r m + s$. In this Version~3 release, we substantially strengthen both our machine-checked foundations and our explicit constructions, organized into two completely transparent verification tiers:
 \begin{enumerate}
 \item \textbf{Tier~1 --- Machine-checked Lean~4.36.0 theorems ($k = 2, 3, 4, 5$), explicit exact rational $k = 6$, and independent pure-Rust certification:}
 \begin{itemize}
@@ -90,7 +90,7 @@ A polynomial-bit lower bound $-\log_2 r(n, k) = \mathrm{poly}(k, \log n)$ would 
 \[
 r(n, k) \ge (2k)^{-(2^{2k} - 1)} n^{-(2^{2k - 1} - 1/2)},
 \]
-later refined in the exponent via algebraic-degree reductions by Cheng, Meng, Sun, and Chen~\cite{Cheng2010} and Cheng and Li~\cite{ChengLi2011}. Recently, Eisenbrand, Haeberle, and Singer~\cite{EHS2024} applied Schmidt's Subspace Theorem to obtain a polynomial-degree bound $|\sum_{i=1}^m x_i \sqrt{a_i}| \ge \gamma(a_1, \dots, a_m) (m \max_i |x_i|)^{-2m}$, but only for \emph{fixed} radicands $a_i$ and with a non-effective constant $\gamma$.
+later refined for small/smooth integers via multiplicative-basis degree reductions by Cheng~\cite{Cheng2006} and Cheng and Li~\cite{ChengLi2011}, and via lattice reduction by Cheng, Meng, Sun, and Chen~\cite{Cheng2010}. Recently, Eisenbrand, Haeberle, and Singer~\cite{EHS2024} applied Schmidt's Subspace Theorem to obtain a polynomial-degree bound $|\sum_{i=1}^m x_i \sqrt{a_i}| \ge \gamma(a_1, \dots, a_m) (m \max_i |x_i|)^{-2m}$, but only for \emph{fixed} radicands $a_i$ and with a non-effective constant $\gamma$.
 \item \textbf{Heuristic and conjectured separation:} A pigeonhole / birthday-paradox count over the $\binom{n + k - 1}{k} = \Theta(n^k)$ sums of $k$ square roots inside $[0, k\sqrt{n}]$ predicts typical minimal gaps of order
 \[
 r(n, k) \approx \frac{k \sqrt{n}}{\binom{n + k - 1}{k}^2} = \Theta\!\left(n^{-2k + 1/2}\right),
@@ -105,9 +105,9 @@ yielding $r(n, 2) = O(n^{-5/2})$, $r(n, 3) = O(n^{-9/2})$, $r(n, 4) = O(n^{-13/2
 
 \subsection{Why Linear Radicands Hit a Wall at $O(n^{-2k + 3/2})$}
 
-Before presenting our construction, we observe why the exponent $-2k + \frac{3}{2}$ of Qian and Wang~\cite{QianWang2006} is an absolute barrier for linear radicands.
+As Qian and Wang already proved in Theorem~4 of~\cite{QianWangISORA2006} via a Vandermonde determinant argument, the exponent $-2k + \frac{3}{2}$ is an absolute barrier for linear radicands. For completeness and to match our Lean~4 library, we record and formalize this barrier in the general weighted form $\sum \sqrt{A_i^2 N + u_i} - \sum \sqrt{B_j^2 N + v_j}$.
 
-\begin{proposition}[Vandermonde Wall for Linear Radicands --- Lean~4 Verified]
+\begin{proposition}[Vandermonde Wall for Linear Radicands (Qian--Wang~{\cite[Theorem~4]{QianWangISORA2006}}) --- Lean~4 Verified]
 \label{prop:linear-wall}
 Let $A_1, \dots, A_k, B_1, \dots, B_k > 0$ and $u_1, \dots, u_k, v_1, \dots, v_k \in \RR$. Define
 \[
@@ -679,6 +679,11 @@ Inform.\ Process.\ Lett.\ \textbf{100} (2006), no.~5, 194--198.
 J.~Qian and C.~A.~Wang,
 \emph{An optimal bound for sum of square roots of special type of integers},
 in Proc.\ 6th International Symposium on Operations Research and Its Applications (ISORA '06), Lecture Notes in Operations Research \textbf{6} (2006), 131--138.
+
+\bibitem{Cheng2006}
+Q.~Cheng,
+\emph{On comparing sums of square roots of small integers},
+in Proc.\ 31st International Symposium on Mathematical Foundations of Computer Science (MFCS 2006), LNCS \textbf{4162}, Springer, 2006, pp.~250--255 (arXiv:cs/0603002).
 
 \bibitem{ABKM2009}
 E.~Allender, P.~B\"urgisser, J.~Kjeldgaard-Pedersen, and P.~B.~Miltersen,
